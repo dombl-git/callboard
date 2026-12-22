@@ -26,7 +26,7 @@ const die = (m) => { console.error(m); process.exit(1); };
 const pass = () => {
   const p = normalise(process.env.CALLBOARD_PASSPHRASE || '');
   if (!p) die('Set CALLBOARD_PASSPHRASE first. Ask the owner for it; never write it to a file in this repository.');
-  if (p.length < 14) die('That passphrase is too short. The encrypted file is public, so use at least 14 characters (four random words is good).');
+  if (p.length < 14 && process.argv[2] === 'seal') console.warn('Warning: that passphrase is easy to guess, and the encrypted file is public. Four random words is much safer.');
   return p;
 };
 const key = (p, salt, n) => pbkdf2Sync(p, salt, n, 32, 'sha256');

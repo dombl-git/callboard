@@ -4,12 +4,7 @@ Cut-outs of public-domain objects released under CC0 by the museums that keep th
 
 | File | Object | From |
 |---|---|---|
-| rose1 | [The Roses: China or Bengal Rose](https://clevelandart.org/art/1943.138), 1817–24 | The Cleveland Museum of Art |
 | rose2 | [‘Empress Josephine’ or Frankfort Rose (Rosa turbinata), from "Les Roses" by Claude-Antoine Thory](https://www.metmuseum.org/art/collection/search/762055), 1817–24 | The Metropolitan Museum of Art |
-| rose3 | [Pasture Rose (Rosa Carolina Corymbosa)](https://clevelandart.org/art/1959.15), 1817–24 | The Cleveland Museum of Art |
-| camellia | [Chinese Flower](https://clevelandart.org/art/1934.137), 1800s | The Cleveland Museum of Art |
-| fly1 | [Insects, Butterflies, and a Grasshopper](https://www.metmuseum.org/art/collection/search/364117), 1664 | The Metropolitan Museum of Art |
-| fly3, fly4 | [Insects, Butterflies, and a Dragonfly](https://www.metmuseum.org/art/collection/search/366820), 1662 | The Metropolitan Museum of Art |
 | lace | [Lace Towel End](https://clevelandart.org/art/1931.104), c. 1700s–1800s | The Cleveland Museum of Art |
 | button | [Button](https://www.metmuseum.org/art/collection/search/114699), ca. 1850 | The Metropolitan Museum of Art |
 | slippers | [Evening slippers](https://www.metmuseum.org/art/collection/search/156180), 1830–45 | The Metropolitan Museum of Art |
@@ -24,4 +19,4 @@ Cut-outs of public-domain objects released under CC0 by the museums that keep th
 | player | [Linguaphone Phonograph](https://n2t.net/ark:/65665/oh684eeaa70-d729-4e70-85bb-9f41c09504a0), 1910s | Smithsonian Institution |
 | kodak | [Original Kodak Camera, Serial No. 540](https://n2t.net/ark:/65665/bq99ca746b5-e376-704b-e053-15f76fa0b4fa), 1880s | Smithsonian Institution |
 
-`wall-*` are made from the flowers and butterflies above. The letters (`abc-*`), `tv`, `clapper`, `phone`, `megaphone`, `bow`, `envelope`, `strawberry` and `grain` were drawn for this site.
+The letters (`abc-*`), `tv`, `clapper`, `phone` and `megaphone` were drawn for this site.

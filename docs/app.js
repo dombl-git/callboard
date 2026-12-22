@@ -14,13 +14,11 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(`callboard.${k}`)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(`callboard.${k}`, JSON.stringify(v)); } catch { /* private mode: keep going in memory */ } },
 };
-let look = { wall: 'mint', sparkle: false, ...store.get('look', {}) };
-document.documentElement.dataset.wall = look.wall;
 
 /* ---------- Paper goods ---------- */
 const file = (n) => globalThis.CALLBOARD_IMG?.[n] ?? `img/${n}.webp`; // the one-file preview carries its own pictures
 // Each prop, and the patterned paper it stands out against.
-const PROPS = { kodak: 'gg', tv: 'by', megaphone: 'dg', clapper: 'gp', opera: 'dp', fan: 'sg', parasol: 'dg', slippers: 'gg', slippers2: 'dp', greenshoes: 'gp', mic: 'gg', radio: 'dg', player: 'gp', case: 'dp', phone: 'dg', envelope: 'dg' };
+const PROPS = { kodak: 'gg', tv: 'by', megaphone: 'dg', clapper: 'gp', opera: 'dp', fan: 'sg', parasol: 'dg', slippers: 'gg', slippers2: 'dp', greenshoes: 'gp', mic: 'gg', radio: 'dg', player: 'gp', case: 'dp', phone: 'dg' };
 const SHELF = { film: ['kodak', 'clapper'], tv: ['tv'], commercial: ['megaphone', 'tv'], student: ['clapper', 'kodak'], theatre: ['opera', 'slippers', 'fan', 'parasol'], dance: ['slippers2', 'greenshoes', 'slippers'], voice: ['mic', 'radio'], background: ['parasol', 'case'], program: ['player', 'greenshoes', 'case'], agency: ['phone'] };
 const prop = (l) => l.prop || SHELF[l.type][0];
 const pic = (n, cls = '') => `<img class="${cls}" src="${file(n)}" alt="" draggable="false">`;
@@ -82,85 +80,83 @@ function decide(id, s) {
 }
 function tally() {
   const n = open.filter((l) => status(l) === 'saved').length, t = $('#tally');
-  t.hidden = !n; t.textContent = n;
-  t.setAttribute('aria-label', `${n} waiting`);
+  t.hidden = !n; t.innerHTML = `${n}<span class="sr"> waiting</span>`;
 }
 
 /* ---------- Pieces ---------- */
 const stamp = (l) => `<p class="stamp ${soon(l) ? 'soon' : ''}">${esc(due(l))}</p>`;
 const facts = (l) => `<dl class="facts">${l.petals.map((p, i) => `
   <div>${petal(p.state, i)}<dt>${esc(p.label)}</dt><dd>${esc(p.text)}</dd></div>`).join('')}</dl>`;
-const thumb = (l) => `<div class="thumb"><i class="${PROPS[prop(l)]}">${pic(prop(l))}</i></div>`;
 const heart = (l) => `<button class="heart" data-save="${esc(l.id)}" aria-pressed="${kept(l)}" aria-label="Save ${esc(l.title)}">${ICON.heart}</button>`;
 const name = (l) => `<h3><button data-open="${esc(l.id)}">${esc(l.title)}</button>${isNew(l) ? '<span class="new">New</span>' : ''}</h3>`;
 
-const row = (l, { start = '', end = heart(l), picture = true } = {}) => `
-  <li class="row" data-id="${esc(l.id)}">
-    ${start}${picture ? thumb(l) : ''}
-    <div>${name(l)}<p>${esc(l.part)}</p><p class="meta">${esc(l.place)}<br><b class="${soon(l) ? 'soon' : ''}">${esc(due(l))}</b></p></div>
-    <div class="flower">${bloom(states(l), true)}</div>
-    ${end}
-  </li>`;
-
+const meta = (l) => `<p class="meta">${esc(l.place)}<b class="${soon(l) ? 'soon' : ''}">${esc(due(l))}</b></p>`;
+const mini = (l) => `<div class="flower">${bloom(states(l), true)}</div>`;
+const row = (l) => `<li class="row" data-id="${esc(l.id)}">${mini(l)}<div>${name(l)}<p>${esc(l.part)}</p></div>${meta(l)}${heart(l)}</li>`;
 const contact = (l) => `
-  <li class="contact" data-id="${esc(l.id)}">
-    <div>${name(l)}<p>${esc(l.part)}</p></div><div class="flower">${bloom(states(l), true)}</div>
-    <p class="meta">${esc(l.place)}<br><b>${l.union === 'both' || l.union === 'non' ? 'Takes non-union actors' : 'Ask about non-union'}</b></p>${heart(l)}
+  <li class="contact" data-id="${esc(l.id)}">${mini(l)}
+    <div>${name(l)}<p>${esc(l.part)}</p><p class="meta">${esc(l.place)}<b>${l.union === 'both' || l.union === 'non' ? 'Takes non-union actors' : 'Ask about non-union'}</b></p></div>${heart(l)}
   </li>`;
+const tile = (l) => l.deadline
+  ? `<div class="tile"><span><i class="sr">Closes </i>${new Intl.DateTimeFormat('en-CA', { month: 'short' }).format(new Date(`${l.deadline}T12:00`)).replace('.', '')}</span><b>${+l.deadline.slice(8)}</b></div>`
+  : '<div class="tile any"><span>Any time</span></div>';
+const todo = (l, sent) => `
+  <li class="row" data-id="${esc(l.id)}">
+    <button class="check" role="checkbox" aria-checked="${sent}" data-set="${sent ? 'saved' : 'sent'}" data-for="${esc(l.id)}" aria-label="Sent my application for ${esc(l.title)}"></button>
+    ${tile(l)}<div>${name(l)}<p>${esc(l.part)}</p>${l.dueText || soon(l) ? meta(l) : `<p class="meta">${esc(l.place)}</p>`}</div>
+    ${sent ? '<span class="sentstamp">SENT</span>' : `<button class="btn small" data-set="" data-for="${esc(l.id)}">Remove</button>`}
+  </li>`;
+const drawn = new Set(); // which drawers are open, so redrawing the page doesn't shut them
+const drawer = (id, title, items) => items.length ? `<details class="drawer" data-drawer="${id}" ${drawn.has(id) ? 'open' : ''}><summary>${title} (${items.length})</summary><ul>${items.join('')}</ul></details>` : '';
 
-/* ---------- Views ---------- */
+/* ---------- Views: find a role, apply for it, find an agent ---------- */
 const views = {
-  review() {
-    const q = queue();
+  roles() {
+    const kinds = [...new Set(roles().map((l) => l.type))];
     return `
-      <div class="head"><h1>${pickTitle(q)}</h1>${q.length ? `<p>Best fit first, from the ${day(lastRun())} search</p>` : ''}${pic('strawberry', 'stick mini')}</div>
-      <div class="deck" id="deck">${deck(q)}</div>
-      ${q.length ? key(q) : ''}
-      <div id="pile">${pile(q)}</div>`;
-  },
-
-  all() {
-    const n = {}; for (const l of roles()) n[l.type] = (n[l.type] || 0) + 1;
-    return `
-      <div class="head"><h1>All roles</h1><p>Everything open that passed the rules</p>${pic('opera', 'stick')}</div>
-      <div>
-      <div class="tools">
-        <label class="search">${ICON.find}<span class="sr">Search roles</span><input id="q" type="search" placeholder="Search" value="${esc(filter.q)}" autocomplete="off"></label>
-        ${pick('where', 'Location', [['', 'Anywhere'], ['local', bundle.profile.areaLabel || 'Near home'], ['ontario', 'In Ontario'], ['remote', 'From home']])}
-        ${pick('sort', 'Order', [['fit', 'Best fit'], ['soon', 'Closing soon'], ['new', 'Newest'], ['paid', 'Paid first']])}
-      </div>
-      <div class="tags" role="group" aria-label="Kind of work">${[['', 'Everything'], ...Object.keys(n).map((t) => [t, `${TYPE[t]} (${n[t]})`])].map(([v, t]) => `<button class="tag" data-type="${v}" aria-pressed="${filter.type === v}">${t}</button>`).join('')}</div>
-      <ul class="feed" id="list">${list()}</ul>
-      ${culled.length ? `<details class="culled"><summary>${count(culled.length, 'listing')} ruled out, and why</summary><ul>${culled.map((l) => `<li><span>${esc(l.title)}</span><span>${esc(l.reason)}${l.reasonText ? `. ${esc(l.reasonText)}` : ''}</span></li>`).join('')}</ul></details>` : ''}</div>`;
+      <section id="picks">${picks()}</section>
+      <section class="rest">
+        <h2 class="sub">All open roles</h2>
+        <div class="tools">
+          <label class="search">${ICON.find}<span class="sr">Search roles</span><input id="q" type="search" placeholder="Search" value="${esc(filter.q)}" autocomplete="off"></label>
+          ${pick('type', 'Kind of work', [['', 'Any kind'], ...kinds.map((t) => [t, TYPE[t]])])}
+          ${pick('where', 'Location', [['', 'Anywhere'], ['local', bundle.profile.areaLabel || 'Near home'], ['ontario', 'In Ontario'], ['remote', 'From home']])}
+          ${pick('sort', 'Order', [['fit', 'Best fit'], ['soon', 'Closing soon'], ['new', 'Newest'], ['paid', 'Paid first']])}
+        </div>
+        <ul id="list">${list()}</ul>
+        <div id="drawers">${drawers()}</div>
+      </section>`;
   },
 
   saved() {
-    const by = (s) => open.concat(culled.filter((l) => l.reason === 'Closed')).filter((l) => status(l) === s);
-    const saved = by('saved').sort((a, b) => (a.left ?? 999) - (b.left ?? 999)), sent = by('sent'), passed = by('passed');
-    if (!saved.length && !sent.length && !passed.length) return `
-      <div class="done">${pic('bow')}<div class="flower sewn">${bloom(Array(6).fill('ask'))}</div><h2>Nothing saved yet</h2><p>Save a role while reviewing and it waits here until you apply.</p><a class="btn main" href="#review">Review roles</a></div>`;
-    const id = (l) => esc(l.id);
-    const tick = (l, on) => `<button class="check" role="checkbox" aria-checked="${on}" data-set="${on ? 'saved' : 'sent'}" data-for="${id(l)}" aria-label="Sent my application for ${esc(l.title)}"></button>`;
+    const by = (s) => open.concat(culled.filter((l) => l.reason === 'Closed')).filter((l) => status(l) === s).sort((a, b) => (a.left ?? 999) - (b.left ?? 999));
+    const saved = by('saved'), sent = by('sent');
+    if (!saved.length && !sent.length) return `
+      <div class="head"><h1>Nothing saved yet</h1></div>
+      <div class="done"><div class="flower sewn">${bloom(Array(6).fill('ask'))}</div><p>Save a role and it waits here until you apply.</p><a class="btn main" href="#roles">Find roles</a></div>`;
     return `
-      <div class="head"><h1>${saved.length ? `${saved.length} to apply for` : 'Nothing waiting'}</h1><p>${saved.length ? 'Tick one off once you’ve sent it' : 'Everything you saved has been sent'}</p>${pic('envelope', 'stick')}</div>
-      <div>
-      ${saved.length ? `<ul class="notebook">${saved.map((l) => row(l, { start: tick(l, false), picture: false, end: `<div class="ends"><button class="btn small" data-set="" data-for="${id(l)}">Remove</button></div>` })).join('')}</ul>` : ''}
-      ${sent.length ? `<h2 class="sub">Sent</h2><ul class="notebook">${sent.map((l) => row(l, { start: tick(l, true), picture: false, end: '<div class="ends"><span class="sentstamp">SENT</span></div>' })).join('')}</ul>` : ''}
-      ${passed.length ? `<div class="passed"><h2 class="sub">Passed</h2><ul>${passed.map((l) => row(l, { picture: false, end: `<div class="ends"><button class="btn small" data-set="" data-for="${id(l)}">Bring back</button></div>` })).join('')}</ul></div>` : ''}
-      </div>`;
+      <div class="head"><h1>${saved.length ? `${saved.length} to apply for` : 'All sent'}</h1>${saved.length ? '<p>Soonest first. Open one to apply, then tick it off.</p>' : ''}</div>
+      <div>${saved.length ? `<ul class="notebook">${saved.map((l) => todo(l, false)).join('')}</ul>` : ''}
+      ${sent.length ? `${saved.length ? '<h2 class="sub">Sent</h2>' : ''}<ul class="notebook">${sent.map((l) => todo(l, true)).join('')}</ul>` : ''}</div>`;
   },
 
   agents() {
     const a = agents();
     return `
-      <div class="head"><h1>Address book</h1><p>${count(a.length, 'agency', 'agencies')} open to new talent. ${esc(bundle.profile.agentNote || '')}</p>${pic('phone', 'stick')}</div>
+      <div class="head"><h1>${count(a.length, 'agency', 'agencies')} to try</h1><p>${esc(bundle.profile.agentNote || '')}</p></div>
       <ul class="book">${a.map(contact).join('')}</ul>`;
   },
 };
-const pickTitle = (q) => q.length ? `${count(q.length, 'pick')} to review` : 'All reviewed';
+const pickTitle = (q) => q.length ? `${count(q.length, 'pick')} to review` : 'All caught up';
+const picks = (q = queue()) => `
+  <div class="head"><h1>${pickTitle(q)}</h1>${q.length ? `<p>Best fit first, from the ${day(lastRun())} search</p>` : ''}</div>
+  <div class="deck" id="deck">${deck(q)}</div>${q.length ? key(q) : ''}`;
+const drawers = () => [
+  drawer('soon', 'Coming up', (bundle.watch || []).map((w) => `<li><a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${esc(w.title)}</a><span>${esc(w.detail)} <span class="meta">${esc(w.when)}</span></span></li>`)),
+  drawer('passed', 'Passed', roles().filter((l) => status(l) === 'passed').map((l) => `<li><span>${esc(l.title)}</span><button class="btn small" data-set="" data-for="${esc(l.id)}">Bring back</button></li>`)),
+  drawer('out', 'Ruled out', culled.map((l) => `<li><span>${esc(l.title)}</span><span class="meta">${esc(l.reason)}${l.reasonText ? `. ${esc(l.reasonText)}` : ''}</span></li>`)),
+].join('');
 const key = (q) => `<div class="key"><span>${petal('yes', 0)}Meets your requirement</span><span>${petal('ask', 0)}Not stated, worth asking</span>${q.some((l) => l.petals.some((p) => p.state === 'no')) ? `<span>${petal('no', 0)}Doesn’t match</span>` : ''}</div>`;
-// The picks waiting underneath, as polaroids. Opening one doesn't take it out of the stack.
-const pile = (q) => q.length < 2 ? '' : `<h2 class="sub">Also in the pile</h2><ul class="snaps">${q.slice(1, 7).map((l) => `<li data-id="${esc(l.id)}"><button class="pola" data-open="${esc(l.id)}"><span class="art ${PROPS[prop(l)]}">${pic(prop(l), 'stick')}</span><span class="cap">${esc(l.title)}</span></button></li>`).join('')}</ul>`;
 const pick = (name, label, opts) => `<label><span class="sr">${label}</span><select data-filter="${name}">${opts.map(([v, t]) => `<option value="${v}" ${filter[name] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
 
 function list() {
@@ -174,8 +170,8 @@ function list() {
     new: (a, b) => (b.posted || b.found).localeCompare(a.posted || a.found),
     paid: (a, b) => (b.pay?.status === 'paid') - (a.pay?.status === 'paid') || b.score - a.score,
   }[filter.sort];
-  const items = roles().filter(hit).sort(order);
-  return items.map((l) => row(l)).join('') || '<li class="none">No roles match. Try a wider search.</li>';
+  const items = roles().filter((l) => status(l) !== 'passed' && hit(l)).sort(order);
+  return items.map(row).join('') || '<li class="none">No roles match. Try a wider search.</li>';
 }
 
 const card = (l, depth) => `
@@ -199,29 +195,22 @@ const card = (l, depth) => `
   </article>`;
 
 function deck(q) {
-  if (!q.length) {
-    const n = roles().filter((l) => status(l) === 'saved').length;
-    return `<div class="done">${pic('bow')}<div class="flower sewn">${bloom(FULL)}</div><h2>${n ? `You kept ${count(n, 'role')}` : 'You’ve seen every pick'}</h2><p>New picks appear here after the next search.</p><a class="btn main" href="${n ? '#saved' : '#all'}">${n ? 'Go to saved' : 'Browse all roles'}</a></div>`;
-  }
-  return q.slice(0, 3).map((l, i) => card(l, i)).reverse().join('');
+  if (q.length) return q.slice(0, 3).map(card).reverse().join('');
+  const n = open.filter((l) => status(l) === 'saved').length;
+  return `<div class="done"><div class="flower sewn">${bloom(FULL)}</div><p>${n ? `You have ${count(n, 'application')} to send. ` : ''}New picks appear here after the next search.</p>${n ? '<a class="btn main" href="#saved">Go to saved</a>' : ''}</div>`;
 }
-
-/* ---------- Sidebar and footer ---------- */
-function sidebar() {
-  const p = bundle.profile, next = open.filter((l) => status(l) === 'saved' && l.left !== null).sort((a, b) => a.left - b.left)[0]
-    || roles().filter((l) => l.left !== null && status(l) !== 'passed' && status(l) !== 'sent').sort((a, b) => a.left - b.left)[0];
-  const parts = [
-    next && `<section class="widget"><h2>${status(next) === 'saved' ? 'Next to send' : 'Closing next'}</h2><button class="tear" data-open="${esc(next.id)}"><span class="mon">${esc(new Intl.DateTimeFormat('en-CA', { month: 'long' }).format(new Date(`${next.deadline}T12:00`)))}</span><span class="num">${+next.deadline.slice(8)}</span><span class="what">${esc(next.title)}</span></button></section>`,
-    `<section class="widget about taped"><div class="face">${pic('camellia')}</div><h2>${esc(p.name)}</h2><p class="type">Plays ${p.rules.playsMin} to ${p.rules.playsMax}<br>${esc(p.base)}</p><p>Looking for ${esc(p.seeking[0])}. Rules out ${esc(p.rules.avoid[0])}, fees and anything vague.</p></section>`,
-    bundle.watch?.length && `<section class="widget"><h2>Coming up</h2><ul class="upcoming">${bundle.watch.map((w) => `<li><a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${esc(w.title)}</a><span>${esc(w.detail)}</span><span class="meta">${esc(w.when)}</span></li>`).join('')}</ul></section>`,
-    `<section class="widget"><h2>Six petals</h2><ul class="legend">${[['Age', 'you can play it'], ['Where', 'close, or travel is paid'], ['Pay', 'paid, no fees'], ['Union', 'open to non-union'], ['Part', 'your kind of role'], ['Skills', 'something you do']].map(([a, b], i) => `<li>${petal('yes', i)}<span>${a}: ${b}</span></li>`).join('')}</ul></section>`,
-  ].filter(Boolean);
-  $('#side').innerHTML = parts.map((h, i) => h.replace('class="widget', `style="--n:${i}" class="widget`)).join('');
-  $('#foot').innerHTML = `<span>Last search: ${day(lastRun())}</span><span>${count(bundle.listings.length, 'listing')} read, ${culled.length} ruled out</span>`;
+/** Redraws the stack after a choice made elsewhere on the page, without moving what she's looking at. */
+function repick(anchor) {
+  const was = $('.card.d0')?.dataset.id, q = queue(), y = anchor.getBoundingClientRect().top;
+  if (q[0]?.id === was) $('#picks h1').textContent = pickTitle(q); // the front card stays put
+  if (q[0]?.id !== was || !q[0]) $('#picks').innerHTML = picks(q);
+  else for (const [i, c] of [[1, $('.card.d1')], [2, $('.card.d2')]]) if (c?.dataset.id !== q[i]?.id) { c?.remove(); if (q[i]) $('#deck').insertAdjacentHTML('afterbegin', card(q[i], i)); }
+  if (q[0]?.id !== was) wireDeck();
+  scrollBy({ top: anchor.getBoundingClientRect().top - y, behavior: 'instant' });
 }
 
 /* ---------- Navigation ---------- */
-const TABS = ['review', 'all', 'saved', 'agents'];
+const TABS = ['roles', 'saved', 'agents'];
 let tab = null;
 
 function show(name, animate = true) {
@@ -229,22 +218,19 @@ function show(name, animate = true) {
   tab = name;
   const view = $('#view'), y = scrollY;
   view.innerHTML = views[name]();
-  if (name === 'review') wireDeck();
-  sidebar(); tally();
+  if (name === 'roles') wireDeck();
+  tally();
   for (const a of $$('.tabs a')) { if (a.dataset.tab === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   view.classList.remove('enter');
   if (!animate) scrollTo({ top: y, behavior: 'instant' }); // redrawn in place, so don't let the page jump
   else { view.style.setProperty('--dir', dir); void view.offsetWidth; view.classList.add('enter'); }
 }
 const route = () => {
-  const to = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'review';
+  const to = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'roles';
   if (to === tab) return;
   const first = tab === null;
   show(to, !first);
-  if (first) return;
-  // Stay at the masthead if it's showing; otherwise line the new page up under the tabs.
-  const y = $('.blog').offsetTop - 12;
-  if (scrollY > y) scrollTo({ top: innerWidth > 700 ? y : 0, behavior: 'instant' });
+  if (!first) scrollTo({ top: 0, behavior: 'instant' });
 };
 addEventListener('hashchange', () => bundle && route());
 
@@ -290,7 +276,7 @@ async function act(s) {
   // The next page is already coming forward while this one leaves.
   const rest = queue(), d1 = $('.card.d1'), d2 = $('.card.d2'), h = top.offsetHeight;
   const from = top.style.transform || 'none', r = top.getBoundingClientRect();
-  $('.head h1').textContent = pickTitle(rest);
+  $('#picks h1').textContent = pickTitle(rest);
   Object.assign(top.style, { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 8 });
   if (d1) d1.className = d1.className.replace('d1', 'd0');
   if (d2) d2.className = d2.className.replace('d2', 'd1');
@@ -300,7 +286,7 @@ async function act(s) {
   else if (s === 'saved') { // a heart is pressed on, then the page is tucked into the Saved tab
     top.insertAdjacentHTML('beforeend', `<svg class="slap" viewBox="0 0 24 24"><path d="${HEART}" fill="url(#hp)" stroke="#fffdf8" stroke-width="2.6" paint-order="stroke"/></svg>`);
     $('.slap', top).animate([{ transform: 'scale(2.3) rotate(-24deg)', opacity: 0 }, { transform: 'scale(1) rotate(9deg)', opacity: 1 }], { duration: 260, easing: SPRING, fill: 'backwards' });
-    shower(r.left + r.width / 2, r.top + Math.min(r.height * .4, innerHeight * .5), 16);
+    shower(r.left + r.width / 2, r.top + Math.min(r.height * .4, innerHeight * .5), 10);
     const t = $('.tabs a[data-tab=saved]').getBoundingClientRect();
     const to = `translate(${t.left + t.width / 2 - r.left - r.width / 2}px, ${t.top + t.height / 2 - r.top - r.height / 2}px) rotate(7deg) scale(.04)`;
     fly = top.animate([{ transform: from }, { transform: `${from === 'none' ? '' : from} scale(.97) rotate(-1deg)`, offset: .34, easing: 'cubic-bezier(.55,0,.35,1)' }, { opacity: 1, offset: .9 }, { transform: to, opacity: 0 }], { duration: 760, fill: 'forwards' });
@@ -310,17 +296,16 @@ async function act(s) {
   }
   await fly.finished;
   if (s === 'saved') bump($('.tabs a[data-tab=saved]'), 'bump');
-  if (tab === 'review') {
+  if (tab === 'roles') {
     top.remove();
-    if (!rest.length) { $('#deck').innerHTML = deck(rest); $('.key')?.remove(); $('.head p')?.remove(); }
+    if (!rest.length) { $('#deck').innerHTML = deck(rest); $('.key')?.remove(); $('#picks .head p')?.remove(); }
     else {
       const front = $('.card.d0');
       if (front) { front.inert = false; front.removeAttribute('aria-hidden'); }
       if (rest[2]) $('#deck').insertAdjacentHTML('afterbegin', card(rest[2], 2));
       wireDeck();
     }
-    $('#pile').innerHTML = pile(rest);
-    sidebar();
+    relist(); $('#drawers').innerHTML = drawers();
     const y = $('#deck').getBoundingClientRect().top; // bring the top of the next page back into view
     if (y < 0) scrollBy({ top: y - 18, behavior: calm.matches ? 'instant' : 'smooth' });
   }
@@ -349,14 +334,6 @@ function shower(x, y, n) {
       { duration: rand(1200, 1900), delay: 90 });
   }
 }
-let last = [0, 0];
-addEventListener('pointermove', (e) => {
-  if (!look.sparkle || calm.matches || e.pointerType !== 'mouse' || Math.hypot(e.clientX - last[0], e.clientY - last[1]) < 34) return;
-  last = [e.clientX, e.clientY];
-  const c = ['#e2809a', '#8fbb84', '#f2c95c'][Math.floor(rand(0, 3))], x = e.clientX - 13 + rand(-8, 8), y = e.clientY - 13 + rand(-4, 12);
-  scrap(`<svg viewBox="0 0 24 24"><path d="M12 3 14 10 21 12 14 14 12 21 10 14 3 12 10 10Z" fill="${c}" stroke="#fffdf8" stroke-width="1.5"/></svg>`, [{ transform: `translate(${x}px, ${y}px) scale(.2)`, opacity: 1 }, { transform: `translate(${x}px, ${y + 8}px) scale(.75) rotate(40deg)`, opacity: 1, offset: .3 }, { transform: `translate(${x}px, ${y + 34}px) scale(.2) rotate(90deg)`, opacity: 0 }], { duration: 760 });
-}, { passive: true });
-
 /* ---------- List motion: rows glide to their new place ---------- */
 function relist() {
   const ul = $('#list'), was = new Map([...ul.children].map((e) => [e.dataset.id, e.getBoundingClientRect().top]));
@@ -385,10 +362,10 @@ function sheetHtml(l) {
     <div class="banner"><i class="bg ${PROPS[p]}"></i>${pic(p)}<div class="label"><h2 id="sheet-title">${esc(l.title)}</h2><p class="byline">${esc(l.company)}</p>${stamp(l)}</div></div>
     <button class="close" data-close aria-label="Close">${ICON.close}</button>
     <div class="scroll" tabindex="-1">
-      <div class="lead"><p class="sum">${esc(l.summary)}</p><div class="flower sewn">${bloom(states(l))}</div></div>
+      <p class="sum">${esc(l.summary)}</p>
       ${facts(l)}
       <p class="why taped">${esc(l.why)}</p>
-      ${l.cautions?.length ? `<div class="sticky taped"><h3>Check first</h3><ul>${l.cautions.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
+      ${l.cautions?.length ? `<div class="sticky"><h3>Check first</h3><ul>${l.cautions.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
       <h3>How to apply</h3><p>${esc(l.apply.how)}</p>
       ${dates.length ? `<h3>Dates and details</h3><dl class="facts plain">${dates.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
       ${l.deadline ? `<button class="link" data-ics="${esc(l.id)}">Add the deadline to your calendar</button>` : ''}
@@ -397,9 +374,11 @@ function sheetHtml(l) {
     </div>
     <div class="acts">
       <a class="btn main grow" href="${esc(l.apply.url)}" target="_blank" rel="noopener noreferrer">${agent ? 'Open agency page' : 'Open listing'}</a>
-      <button class="btn" data-sheet-save="${esc(l.id)}">${kept(l) ? 'Remove' : 'Save'}</button>
+      ${nextStep(l)}
     </div></div>`;
 }
+// One next step at a time: save it, then send it.
+const nextStep = (l) => { const s = status(l), to = s === 'saved' ? 'sent' : 'saved'; return `<button class="btn" data-step="${to}" data-for="${esc(l.id)}">${s === 'saved' ? 'Mark as sent' : s === 'sent' ? 'Not sent yet' : 'Save'}</button>`; };
 function openSheet(id, el) {
   source = el;
   sheet.innerHTML = sheetHtml(byId(id));
@@ -419,24 +398,25 @@ for (const d of [sheet, $('#settings')]) {
 
 /* ---------- Settings ---------- */
 const PREFS = [['unpaid', 'Unpaid and student work in Ontario'], ['stage', 'Stage work'], ['programs', 'Training and programs'], ['unstatedUnion', 'Roles that don’t state union status']];
-const WALLS = [['mint', 'Mint roses'], ['pink', 'Pink roses'], ['gingham', 'Gingham'], ['dots', 'Polka dots']];
-const toggle = (t, attr, on) => `<label class="switch-row"><span>${t}</span><input type="checkbox" class="switch" ${attr} ${on ? 'checked' : ''}></label>`;
+const toggle = ([k, t]) => `<label class="switch-row"><span>${t}</span><input type="checkbox" class="switch" data-pref="${k}" ${prefs[k] ? 'checked' : ''}></label>`;
+function goals() { // what Claude searches for; read from the vault, so it's private and always current
+  const p = bundle.profile, r = p.rules, say = (v) => { const t = [v].flat().join(', '); return esc(t[0].toUpperCase() + t.slice(1)); };
+  const lines = [['Actor', `${p.name}, ${p.age}, plays ${r.playsMin} to ${r.playsMax}`], ['Based in', p.base], ['Looking for', p.seeking], ['Where', r.location], ['Pay', r.unpaid], ['Union', r.union], ['Brings', p.skills], ['Never show', r.avoid]];
+  return `<details class="drawer goals"><summary>Search goals</summary><dl>${lines.map(([k, v]) => `<div><dt>${k}</dt><dd>${say(v)}</dd></div>`).join('')}</dl></details>`;
+}
 function openSettings() {
   $('#settings').innerHTML = `<div class="kit">
     <button class="close" data-close aria-label="Close">${ICON.close}</button>
     <h2 id="settings-title">Settings</h2>
-    <h3>Wallpaper</h3>
-    <div class="swatches">${WALLS.map(([k, t]) => `<button class="swatch" data-wallpaper="${k}" aria-pressed="${look.wall === k}"><i data-p="${k}"></i>${t}</button>`).join('')}</div>
+    ${goals()}
     <h3>Show me</h3>
-    ${PREFS.map(([k, t]) => toggle(t, `data-pref="${k}"`, prefs[k])).join('')}
-    <h3>Extras</h3>
-    ${toggle('Sparkles that follow the mouse', 'data-sparkle', look.sparkle)}
+    ${PREFS.map(toggle).join('')}
     <h3>Next search</h3>
+    <p>Copy your choices, then paste them into Claude Code. It learns from them and searches again.</p>
     <button class="btn" data-brief>Copy my choices for Claude</button>
-    <p>Paste this into Claude Code. It records what you saved, sent and passed on, then searches again with that in mind.</p>
     <h3>Privacy</h3>
-    <button class="btn" data-lock>Lock the diary</button>
-    <p>Your choices stay on this device. Listings and your profile are encrypted until you unlock them.</p></div>`;
+    <p>Your choices stay on this device.</p>
+    <button class="btn" data-lock>Lock the diary</button></div>`;
   $('#settings').showModal();
 }
 function brief() {
@@ -473,41 +453,39 @@ document.addEventListener('click', (e) => {
   if (!b || !bundle) return;
   const d = b.dataset;
   if (d.act) act(d.act);
-  else if (d.open) openSheet(d.open, b.closest('.row,.card,.contact,.widget,.snaps li'));
+  else if (d.open) openSheet(d.open, b.closest('.row,.card,.contact'));
   else if (d.save) {
     const l = byId(d.save), on = kept(l), r = b.getBoundingClientRect();
-    decide(l.id, on ? null : 'saved'); sidebar();
+    decide(l.id, on ? null : 'saved'); if (tab === 'roles') repick(b);
     b.setAttribute('aria-pressed', !on); bump(b, 'pop');
-    if (!on) { bump($('.tabs a[data-tab=saved]'), 'bump'); shower(r.left + r.width / 2, r.top + r.height / 2, 7); }
+    if (!on) { bump($('.tabs a[data-tab=saved]'), 'bump'); shower(r.left + r.width / 2, r.top + r.height / 2, 6); }
   } else if ('set' in d) {
     const prev = status(byId(d.for)), r = b.getBoundingClientRect();
     const go = () => { show(tab, false); $(`[data-for="${d.for}"]`)?.focus({ preventScroll: true }); toast(d.set === 'sent' ? 'Sent. Good luck!' : d.set ? 'Back on the list' : prev === 'saved' ? 'Removed' : 'Back in review', 'Undo', () => { decide(d.for, prev); show(tab, false); }); };
     decide(d.for, d.set || null);
     if (d.set === 'sent') { b.setAttribute('aria-checked', 'true'); shower(r.left + 16, r.top + 16, 12); setTimeout(go, calm.matches ? 0 : 420); } else go();
-  } else if (d.sheetSave) {
-    const id = d.sheetSave, on = kept(byId(id));
-    decide(id, on ? null : 'saved'); show(tab, false);
-    source = $(`[data-id="${id}"]`); b.textContent = on ? 'Save' : 'Remove'; bump($('.tabs a[data-tab=saved]'), 'bump');
-    if (!on) { const r = b.getBoundingClientRect(); toast('Saved'); shower(r.left + r.width / 2, r.top, 9); }
+  } else if (d.step) {
+    const id = d.for, r = b.getBoundingClientRect();
+    decide(id, d.step); show(tab, false);
+    source = $(`[data-id="${id}"]`); b.outerHTML = nextStep(byId(id)); $('[data-step]')?.focus(); bump($('.tabs a[data-tab=saved]'), 'bump');
+    if (d.step === 'sent') toast('Sent. Good luck!');
+    shower(r.left + r.width / 2, r.top, 8);
   } else if ('close' in d) shut(b.closest('dialog'));
-  else if ('type' in d) { filter.type = d.type; for (const t of $$('.tag')) t.setAttribute('aria-pressed', t === b); relist(); }
-  else if (d.wallpaper) { setLook({ wall: d.wallpaper }); for (const w of $$('.swatch')) w.setAttribute('aria-pressed', w === b); }
   else if (d.copy) copy($(`#${d.copy}`).textContent.trim(), flash(b, 'Copy note'));
   else if (d.ics) calendar(byId(d.ics));
   else if ('brief' in d) copy(brief(), flash(b, 'Copy my choices for Claude'));
   else if ('lock' in d) forget().then(() => location.reload());
   else if (b.id === 'open-settings') openSettings();
 });
-function setLook(v) { look = { ...look, ...v }; store.set('look', look); document.documentElement.dataset.wall = look.wall; }
+document.addEventListener('toggle', (e) => { const k = e.target.dataset?.drawer; if (k) e.target.open ? drawn.add(k) : drawn.delete(k); }, true);
 document.addEventListener('input', (e) => { if (e.target.id === 'q') { filter.q = e.target.value; relist(); } });
 document.addEventListener('change', (e) => {
   const { filter: f, pref: p } = e.target.dataset;
   if (f) { filter[f] = e.target.value; relist(); }
   if (p) { prefs = { ...prefs, [p]: e.target.checked }; store.set('prefs', prefs); recompute(); show(tab, false); }
-  if ('sparkle' in e.target.dataset) setLook({ sparkle: e.target.checked });
 });
 document.addEventListener('keydown', (e) => {
-  if (tab !== 'review' || $('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input,select')) return;
+  if (tab !== 'roles' || $('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input,select')) return;
   if (e.key === 'ArrowRight') act('saved');
   if (e.key === 'ArrowLeft') act('passed');
 });
@@ -515,23 +493,9 @@ document.addEventListener('keydown', (e) => {
 /* ---------- The diary ---------- */
 const lock = $('#lock'), pass = $('#pass'), msg = (t) => { $('#lock-msg').textContent = t; };
 
-function bunting() { // three swags across the top, each flag cut from a different paper
-  const w = Math.max(innerWidth, 320), small = w <= 700, n = small ? 2 : Math.max(3, Math.round(w / 440)), span = w / n, dip = small ? 13 : 30, step = small ? 32 : 52, fw = small ? 24 : 40, fh = small ? 29 : 47;
-  let line = 'M0 2', flags = '', k = 0;
-  for (let s = 0; s < n; s++) {
-    line += `Q${span * (s + .5)} ${dip * 2} ${span * (s + 1)} 2`;
-    const m = Math.floor((span - step * .5) / step);
-    for (let i = 0; i < m; i++) { const t = (i + .5 + (span / step - m) / 2) / (span / step), x = span * (s + t), y = 2 + 4 * (dip - 1) * t * (1 - t), tilt = Math.atan((4 * dip * (1 - 2 * t)) / span) * 57; flags += `<g transform="translate(${x} ${y}) rotate(${tilt})"><g class="flag" style="--i:${k % 3}"><path class="shade" d="M${-fw / 2 - 1} 3H${fw / 2 + 2.5}L2 ${fh + 4}Z"/><path d="M${-fw / 2} 0H${fw / 2}L0 ${fh}Z" fill="url(#p${k++ % 6})" stroke="#fffdf8" stroke-width="2"/></g></g>`; }
-  }
-  const b = $('.bunting'); b.setAttribute('viewBox', `0 0 ${w} ${small ? 52 : 92}`); b.setAttribute('preserveAspectRatio', 'none');
-  b.innerHTML = `${flags}<path d="${line}" fill="none" stroke="#7ba66f" stroke-width="${small ? 3 : 4}"/>`;
-}
-let wide = innerWidth;
-addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; bunting(); } });
-
 async function enter(key, quiet) {
   bundle = await openVault(vaultFile, key);
-  recompute(); bunting();
+  recompute();
   $('#whose').textContent = `${bundle.profile.name}’s`;
   $('#belongs').innerHTML = `This diary belongs to<b>${esc(bundle.profile.name)}</b>`;
   const app = $('#app');
@@ -557,7 +521,7 @@ $('#lock-form').addEventListener('submit', async (e) => {
     const wrong = err?.name === 'OperationError';
     if (!wrong) console.error(err);
     lock.classList.remove('trying'); bump(lock, 'nope');
-    msg(wrong ? 'That passphrase didn’t work' : 'Something went wrong opening the listings');
+    msg(wrong ? 'That password didn’t work' : 'Something went wrong opening the listings');
     pass.select();
   }
 });

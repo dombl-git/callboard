@@ -6,7 +6,7 @@
 <title>Callboard</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#f9d3db">
+<meta name="theme-color" content="#fbe6e9">
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -36,13 +36,9 @@
       <div class="inside" aria-hidden="true"></div>
       <div class="front">
         <i class="spine" aria-hidden="true"></i>
-        <img class="d-lace" src="img/lace.webp" alt="" width="760" height="264">
-        <img class="d-rose" src="img/rose2.webp" alt="" width="459" height="620">
-        <img class="d-camera" src="img/kodak.webp" alt="" width="440" height="437">
-        <img class="d-fly" src="img/fly3.webp" alt="" width="220" height="126">
         <form id="lock-form" class="plate" novalidate>
           <h1 class="abc" aria-label="Callboard"><img src="img/abc-c.webp" alt=""><img src="img/abc-a.webp" alt=""><img src="img/abc-l.webp" alt=""><img src="img/abc-l2.webp" alt=""><img src="img/abc-b.webp" alt=""><img src="img/abc-o.webp" alt=""><img src="img/abc-a2.webp" alt=""><img src="img/abc-r.webp" alt=""><img src="img/abc-d.webp" alt=""></h1>
-          <label for="pass">This diary is locked. What’s the passphrase?</label>
+          <label for="pass">This diary is locked. What’s the password?</label>
           <div class="field">
             <input id="pass" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" enterkeyhint="go" aria-describedby="lock-msg">
             <button id="go" type="submit" class="btn main">Open</button>
@@ -61,38 +57,21 @@
 
 <div id="app" hidden>
   <header class="mast">
-    <svg class="bunting" aria-hidden="true"></svg>
-    <div class="collage" aria-hidden="true">
-      <img class="m-rose" src="img/rose2.webp" alt="" width="459" height="620">
-      <img class="m-camera" src="img/kodak.webp" alt="" width="440" height="437">
-      <img class="m-rose1" src="img/rose1.webp" alt="" width="426" height="620">
-      <img class="m-opera" src="img/opera.webp" alt="" width="440" height="407">
-      <img class="m-shoes" src="img/slippers2.webp" alt="" width="460" height="209">
-      <img class="m-fly" src="img/fly3.webp" alt="" width="220" height="126">
-      <img class="m-fly2" src="img/fly1.webp" alt="" width="200" height="129">
-    </div>
-    <a class="title" href="#review" aria-label="Callboard, go to review">
-      <span class="whose tape-label" id="whose"></span>
-      <span class="abc" aria-hidden="true"><img src="img/abc-c.webp" alt=""><img src="img/abc-a.webp" alt=""><img src="img/abc-l.webp" alt=""><img src="img/abc-l2.webp" alt=""><img src="img/abc-b.webp" alt=""><img src="img/abc-o.webp" alt=""><img src="img/abc-a2.webp" alt=""><img src="img/abc-r.webp" alt=""><img src="img/abc-d.webp" alt=""></span>
-      <span class="tagline">a scrapbook of parts worth trying for</span>
-    </a>
     <i class="lace" aria-hidden="true"></i>
+    <a class="title" href="#roles" aria-label="Callboard, go to roles">
+      <img class="rose" src="img/rose2.webp" alt="" width="459" height="620">
+      <span class="abc" aria-hidden="true"><img src="img/abc-c.webp" alt=""><img src="img/abc-a.webp" alt=""><img src="img/abc-l.webp" alt=""><img src="img/abc-l2.webp" alt=""><img src="img/abc-b.webp" alt=""><img src="img/abc-o.webp" alt=""><img src="img/abc-a2.webp" alt=""><img src="img/abc-r.webp" alt=""><img src="img/abc-d.webp" alt=""></span>
+      <span class="whose tape-label" id="whose"></span>
+    </a>
   </header>
   <div class="blog">
     <nav class="tabs" id="tabs" aria-label="Sections">
-      <a href="#review" data-tab="review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11c-3-1-4-4-2.8-6.4C10.2 2.4 13.8 2.4 14.8 4.6 16 7 15 10 12 11Zm1 1c2-2.5 5-2.7 6.6-.7 1.5 1.9.3 5.2-2.2 5.5-2.6.4-4.8-1.8-4.4-4.8Zm-2 0c.4 3-1.8 5.2-4.4 4.8-2.5-.3-3.7-3.6-2.2-5.5C6 9.3 9 9.5 11 12Zm1 1.5c1.6 1.3 1.9 5.5 0 7.5-1.9-2-1.6-6.2 0-7.5Z"/></svg><span>Review</span></a>
-      <a href="#all" data-tab="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 6h16a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4V7a1 1 0 0 1 1-1Zm8 3-1 2.2-2.4.3 1.8 1.6-.5 2.4 2.1-1.2 2.1 1.2-.5-2.4 1.8-1.6-2.4-.3L12 9Z"/></svg><span>All roles</span></a>
+      <a href="#roles" data-tab="roles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11c-3-1-4-4-2.8-6.4C10.2 2.4 13.8 2.4 14.8 4.6 16 7 15 10 12 11Zm1 1c2-2.5 5-2.7 6.6-.7 1.5 1.9.3 5.2-2.2 5.5-2.6.4-4.8-1.8-4.4-4.8Zm-2 0c.4 3-1.8 5.2-4.4 4.8-2.5-.3-3.7-3.6-2.2-5.5C6 9.3 9 9.5 11 12Zm1 1.5c1.6 1.3 1.9 5.5 0 7.5-1.9-2-1.6-6.2 0-7.5Z"/></svg><span>Roles</span></a>
       <a href="#saved" data-tab="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 16 2.7 12.3 3.2 8.8 3.7 5 8.8 4 12 8c3.2-4 8.3-3 8.8.8.5 3.5-2.3 7.2-8.8 11.7Z"/></svg><span>Saved</span><b class="tally" id="tally" hidden></b></a>
       <a href="#agents" data-tab="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 4.5c5 0 9 1.7 9.4 4.7.1 1-.6 1.8-1.5 1.8h-1.8c-.8 0-1.4-.5-1.6-1.3L16.2 8.5H7.8L7.5 9.7C7.3 10.5 6.7 11 5.9 11H4.1c-.9 0-1.6-.8-1.5-1.8C3 6.2 7 4.5 12 4.5ZM8.8 10h6.4l3.6 8a1.4 1.4 0 0 1-1.3 2h-11a1.4 1.4 0 0 1-1.3-2l3.6-8Zm3.2 2.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z"/></svg><span>Agents</span></a>
       <button id="open-settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Zm-3 5a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4Zm6 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4Zm-6 5.6a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4Zm6 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4Z"/></svg><span>Settings</span></button>
     </nav>
-    <div class="page">
-      <main id="view" tabindex="-1"></main>
-      <aside id="side" aria-label="Sidebar"></aside>
-    </div>
-    <img class="corner" src="img/rose3.webp" alt="" width="383" height="560">
-    <img class="corner fly" src="img/fly4.webp" alt="" width="192" height="200">
-    <footer class="foot" id="foot"></footer>
+    <main id="view" tabindex="-1"></main>
   </div>
 </div>
 

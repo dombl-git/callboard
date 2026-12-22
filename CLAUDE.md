@@ -14,6 +14,7 @@ This repository is public. Everything about them and every listing lives only in
 - Plain data lives in `private/`, which is git-ignored. Never commit it, and never `git add -f`.
 - Never put the actor's name, age, city, profile or listings in code, comments, this file, commit messages, branch names, issues or pull requests.
 - Never put them in a search query, form or request to another site either. Search generically.
+- Keep the vault to what the search and the site use. No surname, contact details, schools or teachers.
 - Never write the passphrase to a file, a commit or a log. Ask for it, and pass it as `CALLBOARD_PASSPHRASE` for the one command.
 
 ## Commands
@@ -31,11 +32,13 @@ No dependencies and no build step. Pages serves `docs/` as it is.
 
 ## Design
 
-A cute 2010s scrapbook blog: patterned paper, die-cut stickers, washi tape and stitching, in pastel pink and green. It is deliberately not modern or minimal. Keep it handmade.
+A cute 2010s scrapbook blog in pastel pink and green, on clean cream paper. Patterned paper, stitching and cut-outs are the accent; plain space is the background. Keep it handmade, but keep it calm.
 
+- **One of each.** The header has one pattern and one sticker, and a pick has one cut-out picture. Everywhere else is plain. Don't add decoration that doesn't tell the actor something.
+- **Three places, one flow.** Roles (review the picks, then browse the rest), Saved (what to send, soonest first), Agents. Everything about the actor and the search goals sits folded up in Settings. A fact appears in one place only.
 - **The bloom means something.** Six petals are the six requirements, clockwise from the top (age, where, pay, union, part, skills). Each has its own patterned paper, and the same paper marks that fact in the list. Patterned matches, stitched outline needs asking, crossed doesn't match.
 - **Pictures are real cut-outs**: public-domain museum objects with a white die-cut edge, plus paper-craft ones drawn to match. A listing's type picks its prop (`SHELF` in `app.js`), and `PROPS` gives the paper it stands out against. Add only CC0 or original pictures, and record them in `docs/img/CREDITS.md`.
 - **Type has four jobs**: Oleo Script for titles and buttons, Gelasio for reading, Special Elite for dates and labels, Gochi Hand for anything handwritten.
-- **Motion is paper craft.** Things pressed down use `--spring`, things that travel use `--settle`, and hover wiggles are stepped like stop motion. Honour reduced motion.
-- The actor's name appears in the masthead and diary only after unlocking, from the vault.
+- **Motion is paper craft.** Things pressed down use `--spring`, things that travel use `--settle`. Honour reduced motion.
+- The actor's name appears only after unlocking, from the vault.
 - Check new work at 390px and 1366px.
