@@ -15,21 +15,24 @@ const store = {
   set(k, v) { try { localStorage.setItem(`callboard.${k}`, JSON.stringify(v)); } catch { /* private mode: keep going in memory */ } },
 };
 
-/* ---------- Paper goods ---------- */
+/* ---------- Pictures and petals ---------- */
 const file = (n) => globalThis.CALLBOARD_IMG?.[n] ?? `img/${n}.webp`; // the one-file preview carries its own pictures
-// Each prop, and the patterned paper it stands out against.
-const PROPS = { kodak: 'gg', tv: 'by', megaphone: 'dg', clapper: 'gp', opera: 'dp', fan: 'sg', parasol: 'dg', slippers: 'gg', slippers2: 'dp', greenshoes: 'gp', mic: 'gg', radio: 'dg', player: 'gp', case: 'dp', phone: 'dg' };
-const SHELF = { film: ['kodak', 'clapper'], tv: ['tv'], commercial: ['megaphone', 'tv'], student: ['clapper', 'kodak'], theatre: ['opera', 'slippers', 'fan', 'parasol'], dance: ['slippers2', 'greenshoes', 'slippers'], voice: ['mic', 'radio'], background: ['parasol', 'case'], program: ['player', 'greenshoes', 'case'], agency: ['phone'] };
+// Each kind of work and the objects that stand for it, all real things from museum collections.
+const SHELF = { film: ['cine', 'kodak'], tv: ['tv'], commercial: ['tv', 'radio'], student: ['kodak', 'cine'], theatre: ['opera', 'fan', 'slippers2', 'parasol'], dance: ['greenshoes', 'slippers', 'slippers2'], voice: ['mic', 'radio'], background: ['parasol', 'case'], program: ['player', 'greenshoes', 'case'], agency: ['phone'] };
 const prop = (l) => l.prop || SHELF[l.type][0];
-const pic = (n, cls = '') => `<img class="${cls}" src="${file(n)}" alt="" draggable="false">`;
+const pic = (n) => `<img src="${file(n)}" alt="" draggable="false">`;
 
-const PETAL = 'M0-7C-33-21-45-55-32-79-21-99 21-99 32-79 45-55 33-21 0-7Z', SEAM = 'M0-19C-24-31-35-57-25-75-16-90 16-90 25-75 35-57 24-31 0-19Z';
-const ANGLES = [0, 60, 120, 180, -120, -60];
-const EDGE = ['#d9708b', '#6d9b61', '#d9708b', '#6d9b61', '#d0607e', '#6d9b61'];
-const SOLID = ['#f0a0b3', '#a3c896', '#f0a0b3', '#a3c896', '#f0a0b3', '#a3c896']; // patterns turn to mush when tiny
-const onePetal = (s, i, small) => `<g style="--a:${ANGLES[i]}deg;--i:${i}"><path class="${s}" style="--p:${small ? SOLID[i] : `url(#p${i})`};--e:${EDGE[i]}" d="${PETAL}"/>${s === 'yes' && !small ? `<path class="sew" d="${SEAM}"/>` : ''}${s === 'no' ? '<path class="x" d="M-9-66 9-48M9-66-9-48"/>' : ''}</g>`;
-const bloom = (states, small = false) => `<svg class="bloom" viewBox="-100 -100 200 200" aria-hidden="true">${states.map((s, i) => onePetal(s, i, small)).join('')}${small ? '<circle class="mid" r="19" fill="#fbe39a" stroke="#d6b45b" stroke-width="3"/>' : `<image class="mid" href="${file('button')}" x="-24" y="-24" width="48" height="48"/>`}</svg>`;
-const petal = (state, i) => `<svg class="petal" viewBox="-52 -106 104 104" aria-hidden="true">${onePetal(state, i).replace(/--a:[^;]+;/, '--a:0deg;')}</svg>`;
+const PETAL = 'M0-9C-6-23-36-44-36-70-36-91-16-99-3-94Q0-93 3-94C16-99 36-91 36-70 36-44 6-23 0-9Z';
+const ART = {
+  yes: (tiny) => `<path class="yes" d="${PETAL}"/>${tiny ? '' : '<path class="vein" d="M0-32v24M-10-34C-15-44-19-50-20-59M10-34C15-44 19-50 20-59" transform="translate(0-22)"/>'}`,
+  ask: () => '<path class="ask" d="M0-16C-6-28-33-46-33-70-33-88-15-96-3-91Q0-90 3-91C15-96 33-88 33-70 33-46 6-28 0-16Z"/>',
+  no: () => '<path class="x" d="M-12-72 12-48M12-72-12-48"/>',
+};
+const SAYS = { yes: 'matches', ask: 'worth asking', no: 'doesn’t match' };
+const bloom = (states, tiny = false) => `<svg class="bloom ${tiny ? 'tiny' : ''}" viewBox="-100 -100 200 200" aria-hidden="true">${states.map((s, i) => `<g style="--a:${i * 60}deg;--i:${i}">${ART[s](tiny)}</g>`).join('')}<circle r="${tiny ? 17 : 14}" fill="#f6dc97"/>${tiny ? '' : `<g fill="#e3b95e">${Array.from({ length: 12 }, (_, k) => `<circle cx="${(21 * Math.cos(k * Math.PI / 6)).toFixed(1)}" cy="${(21 * Math.sin(k * Math.PI / 6)).toFixed(1)}" r="2.3"/>`).join('')}</g>`}</svg>`;
+// A loose petal, tilted and without the notch so it can't be mistaken for the Save heart.
+const LOOSE = 'M0-4C-7-26-31-46-31-70-31-90-16-100 0-100 16-100 31-90 31-70 31-46 7-26 0-4Z';
+const petal = (state) => `<svg class="petal" viewBox="-52 -104 104 104" aria-hidden="true">${state === 'no' ? ART.no() : `<path class="${state}" d="${LOOSE}" transform="rotate(38 0-52)"/>`}</svg>`;
 const states = (l) => l.petals.map((p) => p.state);
 const FULL = Array(6).fill('yes');
 
@@ -84,27 +87,30 @@ function tally() {
 }
 
 /* ---------- Pieces ---------- */
-const stamp = (l) => `<p class="stamp ${soon(l) ? 'soon' : ''}">${esc(due(l))}</p>`;
-const facts = (l) => `<dl class="facts">${l.petals.map((p, i) => `
-  <div>${petal(p.state, i)}<dt>${esc(p.label)}</dt><dd>${esc(p.text)}</dd></div>`).join('')}</dl>`;
+const dueLine = (l) => `<p class="due ${soon(l) ? 'soon' : ''}">${esc(due(l))}</p>`;
+/** The six facts. In the round they sit beside their petals; otherwise each carries its own. */
+const facts = (l, round = false) => `<dl class="facts ${round ? 'round' : ''}">${round ? `<div class="flower sewn">${bloom(states(l))}</div>` : ''}${l.petals.map((p) => `
+  <div class="f-${p.key}">${petal(p.state)}<dt>${esc(p.label)}<span class="sr"> (${SAYS[p.state]})</span></dt><dd>${esc(p.text)}</dd></div>`).join('')}</dl>`;
 const heart = (l) => `<button class="heart" data-save="${esc(l.id)}" aria-pressed="${kept(l)}" aria-label="Save ${esc(l.title)}">${ICON.heart}</button>`;
 const name = (l) => `<h3><button data-open="${esc(l.id)}">${esc(l.title)}</button>${isNew(l) ? '<span class="new">New</span>' : ''}</h3>`;
+const fact = (l, key) => esc(l.petals.find((p) => p.key === key).text);
+const matched = (l) => `${l.matched} of 6 match${l.petals.some((p) => p.state === 'ask') ? `, ask about ${l.petals.filter((p) => p.state === 'ask').map((p) => p.label.toLowerCase()).join(', ')}` : ''}`;
 
-const meta = (l) => `<p class="meta">${esc(l.place)}<b class="${soon(l) ? 'soon' : ''}">${esc(due(l))}</b></p>`;
-const mini = (l) => `<div class="flower">${bloom(states(l), true)}</div>`;
-const row = (l) => `<li class="row" data-id="${esc(l.id)}">${mini(l)}<div>${name(l)}<p>${esc(l.part)}</p></div>${meta(l)}${heart(l)}</li>`;
-const contact = (l) => `
-  <li class="contact" data-id="${esc(l.id)}">${mini(l)}
-    <div>${name(l)}<p>${esc(l.part)}</p><p class="meta">${esc(l.place)}<b>${l.union === 'both' || l.union === 'non' ? 'Takes non-union actors' : 'Ask about non-union'}</b></p></div>${heart(l)}
+const COLS = { role: ['Role', 'Kind', 'Where', 'Pay', 'Closes'], agent: ['Agency', 'Where', 'Union', 'Fees'] };
+const cols = (kind) => `<div class="cols" aria-hidden="true"><span></span>${COLS[kind].map((c) => `<span>${c}</span>`).join('')}</div>`;
+const row = (l) => `<li class="row" data-id="${esc(l.id)}">
+    <div class="flower" title="${esc(matched(l))}">${bloom(states(l), true)}<span class="sr">${esc(matched(l))}</span></div>
+    <div class="what">${name(l)}<p class="part">${esc(l.part)}</p></div>
+    ${l.kind === 'agent' ? '' : `<p class="cell kind">${TYPE[l.type]}</p>`}<p class="cell">${esc(l.place)}</p>
+    ${l.kind === 'agent' ? `<p class="cell">${fact(l, 'union')}</p>` : ''}<p class="cell pay">${fact(l, 'pay')}</p>
+    ${l.kind === 'agent' ? '' : `<p class="cell ${soon(l) ? 'soon' : ''}">${esc(due(l))}</p>`}${heart(l)}
   </li>`;
-const tile = (l) => l.deadline
-  ? `<div class="tile"><span><i class="sr">Closes </i>${new Intl.DateTimeFormat('en-CA', { month: 'short' }).format(new Date(`${l.deadline}T12:00`)).replace('.', '')}</span><b>${+l.deadline.slice(8)}</b></div>`
-  : '<div class="tile any"><span>Any time</span></div>';
+const tile = (l) => `<div class="tile">${l.deadline ? `<span class="sr">Closes </span>${new Intl.DateTimeFormat('en-CA', { month: 'short' }).format(new Date(`${l.deadline}T12:00`)).replace('.', '')}<b>${+l.deadline.slice(8)}</b>` : 'Any time'}</div>`;
 const todo = (l, sent) => `
   <li class="row" data-id="${esc(l.id)}">
     <button class="check" role="checkbox" aria-checked="${sent}" data-set="${sent ? 'saved' : 'sent'}" data-for="${esc(l.id)}" aria-label="Sent my application for ${esc(l.title)}"></button>
-    ${tile(l)}<div>${name(l)}<p>${esc(l.part)}</p>${l.dueText || soon(l) ? meta(l) : `<p class="meta">${esc(l.place)}</p>`}</div>
-    ${sent ? '<span class="sentstamp">SENT</span>' : `<button class="btn small" data-set="" data-for="${esc(l.id)}">Remove</button>`}
+    ${sent ? '' : tile(l)}<div>${name(l)}<p class="part">${esc(l.part)}</p>${sent ? `<p class="when">Sent ${day((decisions[l.id] ?? bundle.decisions[l.id]).at)}</p>` : `<p class="${soon(l) ? 'soon' : ''}">${esc(l.place)}${l.dueText || soon(l) ? `. ${esc(due(l))}` : ''}</p>`}</div>
+    ${sent ? '' : `<div class="acts"><a class="btn main" href="${esc(l.apply.url)}" target="_blank" rel="noopener noreferrer">Open listing</a><button class="link" data-set="" data-for="${esc(l.id)}">Remove</button></div>`}
   </li>`;
 const drawn = new Set(); // which drawers are open, so redrawing the page doesn't shut them
 const drawer = (id, title, items) => items.length ? `<details class="drawer" data-drawer="${id}" ${drawn.has(id) ? 'open' : ''}><summary>${title} (${items.length})</summary><ul>${items.join('')}</ul></details>` : '';
@@ -116,15 +122,14 @@ const views = {
     return `
       <section id="picks">${picks()}</section>
       <section class="rest">
-        <h2 class="sub">All open roles</h2>
-        <div class="tools">
+        <div class="bar"><h2 class="sub">All open roles</h2><div class="tools">
           <label class="search">${ICON.find}<span class="sr">Search roles</span><input id="q" type="search" placeholder="Search" value="${esc(filter.q)}" autocomplete="off"></label>
           ${pick('type', 'Kind of work', [['', 'Any kind'], ...kinds.map((t) => [t, TYPE[t]])])}
           ${pick('where', 'Location', [['', 'Anywhere'], ['local', bundle.profile.areaLabel || 'Near home'], ['ontario', 'In Ontario'], ['remote', 'From home']])}
           ${pick('sort', 'Order', [['fit', 'Best fit'], ['soon', 'Closing soon'], ['new', 'Newest'], ['paid', 'Paid first']])}
-        </div>
-        <ul id="list">${list()}</ul>
-        <div id="drawers">${drawers()}</div>
+        </div></div>
+        <div class="feed">${cols('role')}<ul id="list">${list()}</ul></div>
+        <div id="more">${more()}</div>
       </section>`;
   },
 
@@ -135,28 +140,28 @@ const views = {
       <div class="head"><h1>Nothing saved yet</h1></div>
       <div class="done"><div class="flower sewn">${bloom(Array(6).fill('ask'))}</div><p>Save a role and it waits here until you apply.</p><a class="btn main" href="#roles">Find roles</a></div>`;
     return `
-      <div class="head"><h1>${saved.length ? `${saved.length} to apply for` : 'All sent'}</h1>${saved.length ? '<p>Soonest first. Open one to apply, then tick it off.</p>' : ''}</div>
-      <div>${saved.length ? `<ul class="notebook">${saved.map((l) => todo(l, false)).join('')}</ul>` : ''}
-      ${sent.length ? `${saved.length ? '<h2 class="sub">Sent</h2>' : ''}<ul class="notebook">${sent.map((l) => todo(l, true)).join('')}</ul>` : ''}</div>`;
+      <div class="head"><div><h1>${saved.length ? `${saved.length} to apply for` : 'All sent'}</h1>${saved.length ? '<p>Soonest first. Tick each one off once you’ve applied.</p>' : ''}</div></div>
+      <div class="lists ${saved.length && sent.length ? 'two' : ''}">${saved.length ? `<section>${sent.length ? '<h2>To send</h2>' : ''}<ul class="sheaf">${saved.map((l) => todo(l, false)).join('')}</ul></section>` : ''}
+      ${sent.length ? `<section>${saved.length ? '<h2>Sent</h2>' : ''}<ul class="sheaf sent">${sent.map((l) => todo(l, true)).join('')}</ul></section>` : ''}</div>`;
   },
 
   agents() {
     const a = agents();
     return `
-      <div class="head"><h1>${count(a.length, 'agency', 'agencies')} to try</h1><p>${esc(bundle.profile.agentNote || '')}</p></div>
-      <ul class="book">${a.map(contact).join('')}</ul>`;
+      <div class="head"><div><h1>${count(a.length, 'agency', 'agencies')} to try</h1><p>${esc(bundle.profile.agentNote || '')}</p></div>${key(a)}</div>
+      <div class="feed agents">${cols('agent')}<ul>${a.map(row).join('')}</ul></div>`;
   },
 };
 const pickTitle = (q) => q.length ? `${count(q.length, 'pick')} to review` : 'All caught up';
 const picks = (q = queue()) => `
-  <div class="head"><h1>${pickTitle(q)}</h1>${q.length ? `<p>Best fit first, from the ${day(lastRun())} search</p>` : ''}</div>
-  <div class="deck" id="deck">${deck(q)}</div>${q.length ? key(q) : ''}`;
-const drawers = () => [
-  drawer('soon', 'Coming up', (bundle.watch || []).map((w) => `<li><a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${esc(w.title)}</a><span>${esc(w.detail)} <span class="meta">${esc(w.when)}</span></span></li>`)),
-  drawer('passed', 'Passed', roles().filter((l) => status(l) === 'passed').map((l) => `<li><span>${esc(l.title)}</span><button class="btn small" data-set="" data-for="${esc(l.id)}">Bring back</button></li>`)),
+  <div class="head"><div><h1>${pickTitle(q)}</h1>${q.length ? `<p>Best fit first, from the ${day(lastRun())} search</p>` : ''}</div>${key(roles())}</div>
+  <div class="deck" id="deck">${deck(q)}</div>`;
+/** What the petals mean. Only explains the ones on this page. */
+const key = (ls) => `<div class="key"><span>${petal('yes')}Matches</span><span>${petal('ask')}Not stated, worth asking</span>${ls.some((l) => states(l).includes('no')) ? `<span>${petal('no')}Doesn’t match</span>` : ''}</div>`;
+const more = () => `${bundle.watch?.length ? `<h2 class="sub">Coming up</h2><ul class="ahead">${bundle.watch.map((w) => `<li><a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${esc(w.title)}</a><p>${esc(w.detail)}</p><p class="when">${esc(w.when)}</p></li>`).join('')}</ul>` : ''}${[
+  drawer('passed', 'Passed', roles().filter((l) => status(l) === 'passed').map((l) => `<li><span>${esc(l.title)}</span><button class="btn" data-set="" data-for="${esc(l.id)}">Bring back</button></li>`)),
   drawer('out', 'Ruled out', culled.map((l) => `<li><span>${esc(l.title)}</span><span class="meta">${esc(l.reason)}${l.reasonText ? `. ${esc(l.reasonText)}` : ''}</span></li>`)),
-].join('');
-const key = (q) => `<div class="key"><span>${petal('yes', 0)}Meets your requirement</span><span>${petal('ask', 0)}Not stated, worth asking</span>${q.some((l) => l.petals.some((p) => p.state === 'no')) ? `<span>${petal('no', 0)}Doesn’t match</span>` : ''}</div>`;
+].join('')}`;
 const pick = (name, label, opts) => `<label><span class="sr">${label}</span><select data-filter="${name}">${opts.map(([v, t]) => `<option value="${v}" ${filter[name] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
 
 function list() {
@@ -176,21 +181,17 @@ function list() {
 
 const card = (l, depth) => `
   <article class="card d${depth}" data-id="${esc(l.id)}" ${depth ? 'aria-hidden="true" inert' : ''}>
-    <div class="cut">
-      <figure class="pola taped"><div class="art ${PROPS[prop(l)]}">${pic(prop(l), 'stick')}</div><figcaption>${TYPE[l.type]}</figcaption></figure>
-      <div class="flower ${depth ? '' : 'sewn'}">${bloom(states(l))}</div>
-    </div>
+    <figure class="panel">${pic(prop(l))}<figcaption>${TYPE[l.type]}</figcaption></figure>
     <div class="post">
-      ${stamp(l)}
-      <div><h2>${esc(l.title)}</h2><p class="byline">${esc(l.company)}</p></div>
+      ${dueLine(l)}<h2>${esc(l.title)}</h2><p class="byline">${esc(l.company)}</p>
       <p class="sum">${esc(l.summary)}</p>
-      ${facts(l)}
       <div class="acts">
+        <button class="btn main" data-act="saved">${ICON.heart}Save</button>
         <button class="btn" data-act="passed">Pass</button>
-        <button class="btn main grow" data-act="saved">${ICON.heart}Save</button>
         <button class="btn" data-open="${esc(l.id)}">Read more</button>
       </div>
     </div>
+    ${facts(l, true)}
     <span class="verdict save">Save</span><span class="verdict pass">Pass</span>
   </article>`;
 
@@ -241,7 +242,7 @@ function wireDeck() {
   let x0, y0, dx = 0, t0, live = false;
   const say = (v) => { $('.verdict.save', top).style.opacity = Math.max(0, Math.min(1, (v - 30) / 80)); $('.verdict.pass', top).style.opacity = Math.max(0, Math.min(1, (-v - 30) / 80)); };
   top.addEventListener('pointerdown', (e) => {
-    if (e.button || e.target.closest('button,a') || (e.pointerType === 'mouse' && !e.target.closest('.cut'))) return;
+    if (e.button || e.target.closest('button,a') || (e.pointerType === 'mouse' && !e.target.closest('.panel'))) return;
     x0 = e.clientX; y0 = e.clientY; t0 = e.timeStamp; dx = 0; live = true;
   });
   top.addEventListener('pointermove', (e) => {
@@ -284,7 +285,7 @@ async function act(s) {
   let fly;
   if (calm.matches) fly = top.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, fill: 'forwards' });
   else if (s === 'saved') { // a heart is pressed on, then the page is tucked into the Saved tab
-    top.insertAdjacentHTML('beforeend', `<svg class="slap" viewBox="0 0 24 24"><path d="${HEART}" fill="url(#hp)" stroke="#fffdf8" stroke-width="2.6" paint-order="stroke"/></svg>`);
+    top.insertAdjacentHTML('beforeend', `<svg class="slap" viewBox="0 0 24 24"><path d="${HEART}" fill="#f093a9" stroke="#fffefb" stroke-width="2" paint-order="stroke"/></svg>`);
     $('.slap', top).animate([{ transform: 'scale(2.3) rotate(-24deg)', opacity: 0 }, { transform: 'scale(1) rotate(9deg)', opacity: 1 }], { duration: 260, easing: SPRING, fill: 'backwards' });
     shower(r.left + r.width / 2, r.top + Math.min(r.height * .4, innerHeight * .5), 10);
     const t = $('.tabs a[data-tab=saved]').getBoundingClientRect();
@@ -292,20 +293,20 @@ async function act(s) {
     fly = top.animate([{ transform: from }, { transform: `${from === 'none' ? '' : from} scale(.97) rotate(-1deg)`, offset: .34, easing: 'cubic-bezier(.55,0,.35,1)' }, { opacity: 1, offset: .9 }, { transform: to, opacity: 0 }], { duration: 760, fill: 'forwards' });
   } else { // peeled from one corner, then it flutters down
     top.style.transformOrigin = '0 0';
-    fly = top.animate([{ transform: from }, { transform: `${from === 'none' ? '' : from} rotate(7deg)`, offset: .26, easing: 'cubic-bezier(.45,0,.85,.55)' }, { opacity: 1, offset: .75 }, { transform: `translate(${-innerWidth * .34}px, ${innerHeight * .95}px) rotate(-22deg)`, opacity: 0 }], { duration: 640, fill: 'forwards' });
+    fly = top.animate([{ transform: from }, { transform: `${from === 'none' ? '' : from} rotate(3deg)`, offset: .22, easing: 'cubic-bezier(.45,0,.85,.55)' }, { opacity: 1, offset: .75 }, { transform: `translate(${-innerWidth * .34}px, ${innerHeight * .95}px) rotate(-22deg)`, opacity: 0 }], { duration: 640, fill: 'forwards' });
   }
   await fly.finished;
   if (s === 'saved') bump($('.tabs a[data-tab=saved]'), 'bump');
   if (tab === 'roles') {
     top.remove();
-    if (!rest.length) { $('#deck').innerHTML = deck(rest); $('.key')?.remove(); $('#picks .head p')?.remove(); }
+    if (!rest.length) { $('#deck').innerHTML = deck(rest); $('#picks .head p')?.remove(); }
     else {
       const front = $('.card.d0');
       if (front) { front.inert = false; front.removeAttribute('aria-hidden'); }
       if (rest[2]) $('#deck').insertAdjacentHTML('afterbegin', card(rest[2], 2));
       wireDeck();
     }
-    relist(); $('#drawers').innerHTML = drawers();
+    relist(); $('#more').innerHTML = more();
     const y = $('#deck').getBoundingClientRect().top; // bring the top of the next page back into view
     if (y < 0) scrollBy({ top: y - 18, behavior: calm.matches ? 'instant' : 'smooth' });
   }
@@ -317,7 +318,7 @@ async function act(s) {
   });
 }
 
-/* ---------- Petals and sparkles ---------- */
+/* ---------- Falling petals ---------- */
 const scrap = (html, frames, opts) => {
   $('#bits').insertAdjacentHTML('beforeend', html);
   const el = $('#bits').lastElementChild;
@@ -329,7 +330,7 @@ function shower(x, y, n) {
   for (let i = 0; i < n; i++) {
     const a = rand(-Math.PI, 0), d = rand(70, 210), dx = Math.cos(a) * d, dy = Math.sin(a) * d * .8, turn = rand(-260, 260), k = rand(.5, 1.05);
     const at = (px, py, r, s) => `translate(${px - 13}px, ${py - 13}px) rotate(${r}deg) scale(${s})`;
-    scrap(`<svg viewBox="-52 -106 104 104"><path d="${PETAL}" fill="${SOLID[i % 6]}" stroke="${EDGE[i % 6]}" stroke-width="3"/></svg>`,
+    scrap(`<svg viewBox="-52 -106 104 104"><path d="${PETAL}" fill="${['#f4a9bb', '#f8cdd7', '#ec92a8'][i % 3]}"/></svg>`,
       [{ transform: at(x, y, 0, .2), opacity: 1, easing: 'cubic-bezier(.1,.7,.4,1)' }, { transform: at(x + dx, y + dy, turn * .5, k), opacity: 1, offset: .34, easing: 'cubic-bezier(.4,0,.8,.7)' }, { opacity: 1, offset: .8 }, { transform: at(x + dx * 1.4 + rand(-40, 40), y + dy + rand(240, 420), turn, k), opacity: 0 }],
       { duration: rand(1200, 1900), delay: 90 });
   }
@@ -356,26 +357,25 @@ const sheet = $('#sheet');
 let source = null;
 
 function sheetHtml(l) {
-  const agent = l.kind === 'agent', p = prop(l);
+  const agent = l.kind === 'agent';
   const dates = [['Auditions', l.auditions], [agent ? '' : 'Work dates', l.shoots], ['Languages', l.languages]].filter(([k, v]) => k && v);
   return `<div class="letter">
-    <div class="banner"><i class="bg ${PROPS[p]}"></i>${pic(p)}<div class="label"><h2 id="sheet-title">${esc(l.title)}</h2><p class="byline">${esc(l.company)}</p>${stamp(l)}</div></div>
     <button class="close" data-close aria-label="Close">${ICON.close}</button>
     <div class="scroll" tabindex="-1">
-      <p class="sum">${esc(l.summary)}</p>
-      ${facts(l)}
-      <p class="why taped">${esc(l.why)}</p>
-      ${l.cautions?.length ? `<div class="sticky"><h3>Check first</h3><ul>${l.cautions.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
-      <h3>How to apply</h3><p>${esc(l.apply.how)}</p>
-      ${dates.length ? `<h3>Dates and details</h3><dl class="facts plain">${dates.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-      ${l.deadline ? `<button class="link" data-ics="${esc(l.id)}">Add the deadline to your calendar</button>` : ''}
-      ${l.pitch ? `<h3>A note you can send</h3><p class="note" id="pitch">${esc(l.pitch)}</p><button class="link" data-copy="pitch">Copy note</button>` : ''}
-      <p class="fine">Leave your home address, phone number and SIN out of any application. Found on ${esc(l.source)}, last checked ${day(l.checked)}.</p>
+      <div class="top">${dueLine(l)}<h2 id="sheet-title">${esc(l.title)}</h2><p class="byline">${esc(l.company)}</p></div>
+      <div class="side">${pic(prop(l))}${facts(l)}</div>
+      <div class="text">
+        <p class="sum">${esc(l.summary)}</p>
+        <h3>Why it fits</h3><p>${esc(l.why)}</p>
+        <h3>How to apply</h3><p>${esc(l.apply.how)}</p>
+        ${l.cautions?.length ? `<div class="first"><h3>Check first</h3><ul>${l.cautions.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
+        ${dates.length ? `<h3>Dates and details</h3><dl class="plain">${dates.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+        ${l.deadline ? `<button class="link" data-ics="${esc(l.id)}">Add the deadline to your calendar</button>` : ''}
+        ${l.pitch ? `<h3>A note you can send</h3><p class="note" id="pitch">${esc(l.pitch)}</p><button class="link" data-copy="pitch">Copy note</button>` : ''}
+        <p class="fine">Leave your home address, phone number and SIN out of any application. Found on ${esc(l.source)}, last checked ${day(l.checked)}.</p>
+      </div>
     </div>
-    <div class="acts">
-      <a class="btn main grow" href="${esc(l.apply.url)}" target="_blank" rel="noopener noreferrer">${agent ? 'Open agency page' : 'Open listing'}</a>
-      ${nextStep(l)}
-    </div></div>`;
+    <div class="acts">${nextStep(l)}<a class="btn main" href="${esc(l.apply.url)}" target="_blank" rel="noopener noreferrer">${agent ? 'Open agency page' : 'Open listing'}</a></div></div>`;
 }
 // One next step at a time: save it, then send it.
 const nextStep = (l) => { const s = status(l), to = s === 'saved' ? 'sent' : 'saved'; return `<button class="btn" data-step="${to}" data-for="${esc(l.id)}">${s === 'saved' ? 'Mark as sent' : s === 'sent' ? 'Not sent yet' : 'Save'}</button>`; };
@@ -402,13 +402,13 @@ const toggle = ([k, t]) => `<label class="switch-row"><span>${t}</span><input ty
 function goals() { // what Claude searches for; read from the vault, so it's private and always current
   const p = bundle.profile, r = p.rules, say = (v) => { const t = [v].flat().join(', '); return esc(t[0].toUpperCase() + t.slice(1)); };
   const lines = [['Actor', `${p.name}, ${p.age}, plays ${r.playsMin} to ${r.playsMax}`], ['Based in', p.base], ['Looking for', p.seeking], ['Where', r.location], ['Pay', r.unpaid], ['Union', r.union], ['Brings', p.skills], ['Never show', r.avoid]];
-  return `<details class="drawer goals"><summary>Search goals</summary><dl>${lines.map(([k, v]) => `<div><dt>${k}</dt><dd>${say(v)}</dd></div>`).join('')}</dl></details>`;
+  return `<section class="goals"><h3>Search goals</h3><dl>${lines.map(([k, v]) => `<div><dt>${k}</dt><dd>${say(v)}</dd></div>`).join('')}</dl></section>`;
 }
 function openSettings() {
   $('#settings').innerHTML = `<div class="kit">
     <button class="close" data-close aria-label="Close">${ICON.close}</button>
     <h2 id="settings-title">Settings</h2>
-    ${goals()}
+    <div class="halves">${goals()}<section>
     <h3>Show me</h3>
     ${PREFS.map(toggle).join('')}
     <h3>Next search</h3>
@@ -416,7 +416,7 @@ function openSettings() {
     <button class="btn" data-brief>Copy my choices for Claude</button>
     <h3>Privacy</h3>
     <p>Your choices stay on this device.</p>
-    <button class="btn" data-lock>Lock the diary</button></div>`;
+    <button class="btn" data-lock>Lock the diary</button></section></div></div>`;
   $('#settings').showModal();
 }
 function brief() {
@@ -453,7 +453,7 @@ document.addEventListener('click', (e) => {
   if (!b || !bundle) return;
   const d = b.dataset;
   if (d.act) act(d.act);
-  else if (d.open) openSheet(d.open, b.closest('.row,.card,.contact'));
+  else if (d.open) openSheet(d.open, b.closest('.row,.card'));
   else if (d.save) {
     const l = byId(d.save), on = kept(l), r = b.getBoundingClientRect();
     decide(l.id, on ? null : 'saved'); if (tab === 'roles') repick(b);
@@ -496,7 +496,7 @@ const lock = $('#lock'), pass = $('#pass'), msg = (t) => { $('#lock-msg').textCo
 async function enter(key, quiet) {
   bundle = await openVault(vaultFile, key);
   recompute();
-  $('#whose').textContent = `${bundle.profile.name}’s`;
+  $('#whose').textContent = `${bundle.profile.name}’s `;
   $('#belongs').innerHTML = `This diary belongs to<b>${esc(bundle.profile.name)}</b>`;
   const app = $('#app');
   if (quiet || calm.matches) { app.hidden = false; route(); lock.remove(); return; }

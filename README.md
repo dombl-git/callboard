@@ -10,6 +10,6 @@ Claude Code does the research and publishes an encrypted file. The site unlocks 
 
 **To publish**, set Settings → Pages → Deploy from a branch → `main` / `docs`.
 
-Fonts: Oleo Script, Gelasio and Gochi Hand (SIL Open Font License), Special Elite (Apache License 2.0). See `docs/fonts/LICENSE.txt`.
+Fonts: Cherry Swash and Overlock (SIL Open Font License). See `docs/fonts/LICENSE.txt`.
 
-Pictures: public-domain objects from the Metropolitan Museum of Art, the Cleveland Museum of Art and the Smithsonian, listed in `docs/img/CREDITS.md`, plus original paper-craft drawings.
+Pictures: real objects from museum collections, in the public domain or released under CC0, listed in `docs/img/CREDITS.md`.

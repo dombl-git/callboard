@@ -32,13 +32,14 @@ No dependencies and no build step. Pages serves `docs/` as it is.
 
 ## Design
 
-A cute 2010s scrapbook blog in pastel pink and green, on clean cream paper. Patterned paper, stitching and cut-outs are the accent; plain space is the background. Keep it handmade, but keep it calm.
+A cute, quiet blog in pastel pink and sage on cream. Flat colour, real objects and generous width. An earlier version used gingham, stitching and stickers; it read as childish and cluttered, so don't bring patterns back.
 
-- **One of each.** The header has one pattern and one sticker, and a pick has one cut-out picture. Everywhere else is plain. Don't add decoration that doesn't tell the actor something.
-- **Three places, one flow.** Roles (review the picks, then browse the rest), Saved (what to send, soonest first), Agents. Everything about the actor and the search goals sits folded up in Settings. A fact appears in one place only.
-- **The bloom means something.** Six petals are the six requirements, clockwise from the top (age, where, pay, union, part, skills). Each has its own patterned paper, and the same paper marks that fact in the list. Patterned matches, stitched outline needs asking, crossed doesn't match.
-- **Pictures are real cut-outs**: public-domain museum objects with a white die-cut edge, plus paper-craft ones drawn to match. A listing's type picks its prop (`SHELF` in `app.js`), and `PROPS` gives the paper it stands out against. Add only CC0 or original pictures, and record them in `docs/img/CREDITS.md`.
-- **Type has four jobs**: Oleo Script for titles and buttons, Gelasio for reading, Special Elite for dates and labels, Gochi Hand for anything handwritten.
-- **Motion is paper craft.** Things pressed down use `--spring`, things that travel use `--settle`. Honour reduced motion.
+- **Colour has jobs.** Pink means yes: petals that match, saved hearts, the main button. Sage sits behind pictures. Text is deep green. Nothing else gets a colour.
+- **Use the whole width.** A pick spreads across the page as picture, words and flower; lists are tables with a column for each fact. Side margins are `--edge`. Don't centre a narrow column on a desktop.
+- **Two typefaces.** Cherry Swash for the title and every heading, so they always match. Overlock for everything else, including buttons and labels.
+- **The flower means something.** Six petals are the six requirements, clockwise from the top (age, where, pay, union, part, skills). Pink matches, a dashed outline isn't stated and is worth asking, a gap with a cross doesn't match. On a pick, each fact is written beside its own petal.
+- **Pictures are real objects** cut out in their own colours, one for each pick. A listing's type picks its picture (`SHELF` in `app.js`). Add only CC0 or public-domain photographs, and record them in `docs/img/CREDITS.md`.
+- **Three places, one flow.** Roles, Saved, Agents. The actor's details and search goals stay in Settings. A fact appears in one place only.
+- Things that land use `--spring`, things that travel use `--settle`. Honour reduced motion.
 - The actor's name appears only after unlocking, from the vault.
-- Check new work at 390px and 1366px.
+- Check new work at 390px, 820px, 1366px and 1920px.

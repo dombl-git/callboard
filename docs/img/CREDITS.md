@@ -1,12 +1,10 @@
 # Picture credits
 
-Cut-outs of public-domain objects released under CC0 by the museums that keep them. Backgrounds were removed, and some were hand-tinted to match the palette.
+Cut-outs of real objects, from pictures in the public domain or released under CC0. Backgrounds were removed; nothing else was changed beyond a little brightness.
 
 | File | Object | From |
 |---|---|---|
 | rose2 | [‘Empress Josephine’ or Frankfort Rose (Rosa turbinata), from "Les Roses" by Claude-Antoine Thory](https://www.metmuseum.org/art/collection/search/762055), 1817–24 | The Metropolitan Museum of Art |
-| lace | [Lace Towel End](https://clevelandart.org/art/1931.104), c. 1700s–1800s | The Cleveland Museum of Art |
-| button | [Button](https://www.metmuseum.org/art/collection/search/114699), ca. 1850 | The Metropolitan Museum of Art |
 | slippers | [Evening slippers](https://www.metmuseum.org/art/collection/search/156180), 1830–45 | The Metropolitan Museum of Art |
 | slippers2 | [Evening slippers](https://www.metmuseum.org/art/collection/search/156147), 1845–65 | The Metropolitan Museum of Art |
 | greenshoes | [Evening slippers](https://www.metmuseum.org/art/collection/search/156178), 1835–45 | The Metropolitan Museum of Art |
@@ -18,5 +16,6 @@ Cut-outs of public-domain objects released under CC0 by the museums that keep th
 | case | [Samsonite hat box suitcase from Mae's Millinery Shop](https://nmaahc.si.edu/object/nmaahc_2016.48.43), 1940s | Smithsonian Institution |
 | player | [Linguaphone Phonograph](https://n2t.net/ark:/65665/oh684eeaa70-d729-4e70-85bb-9f41c09504a0), 1910s | Smithsonian Institution |
 | kodak | [Original Kodak Camera, Serial No. 540](https://n2t.net/ark:/65665/bq99ca746b5-e376-704b-e053-15f76fa0b4fa), 1880s | Smithsonian Institution |
-
-The letters (`abc-*`), `tv`, `clapper`, `phone` and `megaphone` were drawn for this site.
+| tv | [Philco "Predicta" television](https://commons.wikimedia.org/wiki/File:Predicta_model_television_1958-59_DMA.jpg), 1958–59 | Dallas Museum of Art; photo by FA2010, public domain, Wikimedia Commons |
+| phone | [Western Electric D1 telephone](https://commons.wikimedia.org/wiki/File:Western_Electric_D1_202_-_Telephone_Museum_-_Waltham,_Massachusetts_-_DSC08110.jpg) | Telephone Museum, Waltham; photo by Daderot, CC0, Wikimedia Commons |
+| cine | [Dekko 9.5 mm film camera](https://commons.wikimedia.org/wiki/File:Filmcamera_van_het_merk_Dekko_-_INDUS_V09783.JPG) | CC0, Wikimedia Commons |
