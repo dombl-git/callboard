@@ -10,4 +10,6 @@ Claude Code does the research and publishes an encrypted file. The site unlocks 
 
 **To publish**, set Settings → Pages → Deploy from a branch → `main` / `docs`.
 
-Fonts: Wix Madefor, SIL Open Font License (`docs/fonts/LICENSE.txt`).
+Fonts: Oleo Script, Gelasio and Gochi Hand (SIL Open Font License), Special Elite (Apache License 2.0). See `docs/fonts/LICENSE.txt`.
+
+Pictures: public-domain objects from the Metropolitan Museum of Art, the Cleveland Museum of Art and the Smithsonian, listed in `docs/img/CREDITS.md`, plus original paper-craft drawings.

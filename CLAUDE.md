@@ -31,4 +31,11 @@ No dependencies and no build step. Pages serves `docs/` as it is.
 
 ## Design
 
-Pastel pink, one type family, white surfaces, one rose accent. The bloom is the signature and it means something: six petals are the six requirements, clockwise from the top (age, where, pay, union, part, skills). Filled matches, outlined needs checking. Things that open use `--spring`; things that travel use `--settle`. Keep new work inside that vocabulary, honour reduced motion, and check it at 390px and 1366px.
+A cute 2010s scrapbook blog: patterned paper, die-cut stickers, washi tape and stitching, in pastel pink and green. It is deliberately not modern or minimal. Keep it handmade.
+
+- **The bloom means something.** Six petals are the six requirements, clockwise from the top (age, where, pay, union, part, skills). Each has its own patterned paper, and the same paper marks that fact in the list. Patterned matches, stitched outline needs asking, crossed doesn't match.
+- **Pictures are real cut-outs**: public-domain museum objects with a white die-cut edge, plus paper-craft ones drawn to match. A listing's type picks its prop (`SHELF` in `app.js`), and `PROPS` gives the paper it stands out against. Add only CC0 or original pictures, and record them in `docs/img/CREDITS.md`.
+- **Type has four jobs**: Oleo Script for titles and buttons, Gelasio for reading, Special Elite for dates and labels, Gochi Hand for anything handwritten.
+- **Motion is paper craft.** Things pressed down use `--spring`, things that travel use `--settle`, and hover wiggles are stepped like stop motion. Honour reduced motion.
+- The actor's name appears in the masthead and diary only after unlocking, from the vault.
+- Check new work at 390px and 1366px.
