@@ -25,7 +25,7 @@ Check the age in `private/profile.json` first; anyone under 18 must never be sho
 {
   "id": "short-stable-slug", "kind": "role | agent",
   "type": "film | tv | commercial | student | theatre | dance | voice | background | program | agency",
-  "title": "", "part": "the part or track that fits", "company": "",
+  "title": "", "part": "the part or track that fits, in a few words", "company": "",
   "place": "City, ON", "region": "local | ontario | canada | remote | abroad", "travelPaid": null,
   "commute": "true when it means regular in-person rehearsals too far from home", "reach": "agents: true if they say they take talent from the actor's area",
   "age": { "min": 14, "max": 18, "text": "as stated", "performerMin": null },

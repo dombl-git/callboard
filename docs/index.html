@@ -10,24 +10,17 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/elsie-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/caprasimo-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="app.js"></script>
 </head>
 <body class="locked">
 
 <header id="hero">
-  <div class="scene" aria-hidden="true">
-    <span class="p t1"><img src="img/ticket-doctor.webp" alt=""></span>
-    <span class="p r t2"><img src="img/ticket-drury.webp" alt=""></span>
-    <span class="p cinnamon flip"><img src="img/cinnamon.webp" alt=""></span>
-    <span class="p r villosa"><img src="img/villosa.webp" alt=""></span>
-    <span class="p r gallica flip"><img src="img/gallica.webp" alt=""></span>
-    <span class="p agatha"><img src="img/agatha.webp" alt=""></span>
-    <span class="p r cabbage"><img src="img/cabbage.webp" alt=""></span>
-    <span class="p china flip"><img src="img/china.webp" alt=""></span>
-    <span class="p r pasture"><img src="img/pasture.webp" alt=""></span>
-  </div>
+  <a class="title" href="#roles" aria-label="Callboard">
+    <span id="whose"></span>
+    <span class="abc"><img src="img/abc-c.webp" alt="" width="274" height="252"><img src="img/abc-a.webp" alt="" width="316" height="252"><img src="img/abc-l.webp" alt="" width="169" height="326"><img src="img/abc-l2.webp" alt="" width="169" height="327"><img src="img/abc-b.webp" alt="" width="322" height="332"><img src="img/abc-o.webp" alt="" width="332" height="254"><img src="img/abc-a2.webp" alt="" width="316" height="252"><img src="img/abc-r.webp" alt="" width="274" height="245"><img src="img/abc-d.webp" alt="" width="328" height="335"></span>
+  </a>
   <form id="lock-form" novalidate>
     <label for="pass">What’s the password?</label>
     <div class="field">
@@ -37,23 +30,30 @@
     <p id="lock-msg" role="status"></p>
     <label class="tick"><input type="checkbox" id="stay"><span>Remember this device</span></label>
   </form>
-  <a class="title" href="#roles"><span id="whose"></span>Callboard<i class="fly" aria-hidden="true"><b></b><b></b></i></a>
   <nav class="tabs" id="tabs" aria-label="Sections" hidden>
-    <a href="#roles" data-tab="roles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14v13L15 20.5H5zM8.5 8.5h7M8.5 12.5h7"/></svg><span>Roles</span></a>
-    <a href="#saved" data-tab="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 16 2.7 12.3 3.2 8.8 3.7 5 8.8 4 12 8c3.2-4 8.3-3 8.8.8.5 3.5-2.3 7.2-8.8 11.7Z"/></svg><span>Saved</span><b class="tally" id="tally" hidden></b></a>
-    <a href="#agents" data-tab="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20.5c.6-4.2 3.6-6 8-6s7.4 1.8 8 6"/></svg><span>Agents</span></a>
-    <button id="open-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h9M18.5 7.500H20M4 16.500h1.500M11 16.500h9M15.8 10.200a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.400ZM8.2 19.200a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.400Z"/></svg><span>Settings</span></button>
+    <a href="#roles" data-tab="roles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.500h14v13L15 20.500H5zM8.500 8.500h7M8.500 12.500h7"/></svg><span>Roles</span></a>
+    <a href="#saved" data-tab="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5.500 16 2.700 12.300 3.200 8.800 3.700 5 8.800 4 12 8c3.200-4 8.300-3 8.800.8.5 3.500-2.300 7.200-8.800 11.700Z"/></svg><span>Saved</span><b class="tally" id="tally" hidden></b></a>
+    <a href="#agents" data-tab="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20.500c.6-4.200 3.600-6 8-6s7.400 1.800 8 6"/></svg><span>Agents</span></a>
+    <button id="open-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h9M18.500 7.500H20M4 16.500h1.500M11 16.500h9M15.800 10.200a2.700 2.700 0 1 0 0-5.400 2.700 2.700 0 0 0 0 5.400ZM8.200 19.200a2.700 2.700 0 1 0 0-5.400 2.700 2.700 0 0 0 0 5.400Z"/></svg><span>Settings</span></button>
   </nav>
 </header>
 
 <div id="app" hidden>
   <main id="view" tabindex="-1"></main>
-  <div class="garden" aria-hidden="true"><div class="bed">
-    <img class="g1" src="img/hyacinth.webp" alt="" loading="lazy"><img class="g2" src="img/villosa.webp" alt="" loading="lazy"><img class="g3" src="img/lily.webp" alt="" loading="lazy"><img class="g7" src="img/cabbage.webp" alt="" loading="lazy"><img class="g4" src="img/gallica.webp" alt="" loading="lazy"><img class="g5" src="img/agatha.webp" alt="" loading="lazy"><img class="g6" src="img/hyacinth.webp" alt="" loading="lazy">
-  </div></div>
+  <div class="foot" aria-hidden="true"></div>
 </div>
 
-<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+<dialog id="deck" aria-label="Roles, one at a time">
+  <div class="wall" aria-hidden="true"></div>
+  <div class="bar-top"><p class="hand" id="count" role="status"></p><button class="close" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="rail" id="rail"></div>
+  <div class="deal">
+    <button class="arrow prev" data-go="-1" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 4.500Q10 9 7.500 12q2.500 3 8 7.500"/></svg></button>
+    <button class="stick" data-choose="passed"><i class="cross"></i><span></span></button>
+    <button class="stick" data-choose="saved"><i class="love"></i><span></span></button>
+    <button class="arrow next" data-go="1" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 4.500Q14 9 16.500 12q-2.500 3-8 7.500"/></svg></button>
+  </div>
+</dialog>
 <dialog id="settings" aria-labelledby="settings-title"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="bits" aria-hidden="true"></div>

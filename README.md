@@ -10,6 +10,6 @@ Claude Code does the research and publishes an encrypted file. The site unlocks 
 
 **To publish**, set Settings → Pages → Deploy from a branch → `main` / `docs`.
 
-Fonts: Elsie, Overlock and La Belle Aurore (SIL Open Font License). See `docs/fonts/LICENSE.txt`.
+Fonts: Caprasimo, Overlock and La Belle Aurore (SIL Open Font License). See `docs/fonts/LICENSE.txt`.
 
-Pictures: botanical engravings and theatre tickets from museum collections, in the public domain or released under CC0, listed in `docs/img/CREDITS.md`.
+Pictures: the cut-paper letters, petals and stickers were made for this site. The paper grain is from a museum print released under CC0. See `docs/img/CREDITS.md`.
