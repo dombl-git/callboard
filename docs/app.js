@@ -493,6 +493,16 @@ document.addEventListener('keydown', (e) => {
 /* ---------- The diary ---------- */
 const lock = $('#lock'), pass = $('#pass'), msg = (t) => { $('#lock-msg').textContent = t; };
 
+// Starts downloading straight away. Unlocking waits for it, and a failed download is tried again next time.
+let loading;
+const loadVault = () => loading ??= (async () => {
+  if (globalThis.CALLBOARD_VAULT) return globalThis.CALLBOARD_VAULT;
+  const r = await fetch('vault.json', { cache: 'no-cache' });
+  if (!r.ok) throw new Error(`vault.json: ${r.status}`);
+  return r.json();
+})().catch((e) => { loading = null; throw e; });
+const OFFLINE = 'Couldn’t reach the listings. Check your connection and try again.';
+
 async function enter(key, quiet) {
   bundle = await openVault(vaultFile, key);
   recompute();
@@ -511,8 +521,9 @@ pass.addEventListener('input', () => msg(''));
 $('#lock-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!pass.value || lock.classList.contains('trying') || bundle) return;
-  if (!vaultFile) return msg('Couldn’t reach the listings. Check your connection and reload.');
   lock.classList.remove('nope'); lock.classList.add('trying');
+  try { vaultFile = await loadVault(); } catch { lock.classList.remove('trying'); return msg(OFFLINE); }
+  if (bundle) return;
   try {
     const key = await deriveKey(pass.value, vaultFile), stay = $('#stay').checked;
     await enter(key);
@@ -527,8 +538,8 @@ $('#lock-form').addEventListener('submit', async (e) => {
 });
 
 try {
-  vaultFile = globalThis.CALLBOARD_VAULT ?? await (await fetch('vault.json', { cache: 'no-cache' })).json();
+  vaultFile = await loadVault();
   const found = await recall();
-  if (found && found.salt === vaultFile.salt) await enter(found.key, true).catch(() => forget());
-} catch { if (!vaultFile) msg('Couldn’t reach the listings. Check your connection and reload.'); }
-if (!bundle && matchMedia('(hover: hover)').matches) pass.focus();
+  if (!bundle && !lock.classList.contains('trying') && found && found.salt === vaultFile.salt) await enter(found.key, true).catch(() => forget());
+} catch { if (!vaultFile) msg(OFFLINE); }
+if (!bundle && document.activeElement !== pass && matchMedia('(hover: hover)').matches) pass.focus();
