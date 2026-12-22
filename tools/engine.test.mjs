@@ -1,7 +1,7 @@
 // node --test "tools/*.test.mjs"
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cull, petals, review, daysUntil, defaultPrefs, score } from '../docs/engine.js';
+import { cull, facts, review, daysUntil, defaultPrefs, score } from '../docs/engine.js';
 
 const NOW = '2027-01-10';
 // A made-up actor. Never copy the real profile here: this file is public.
@@ -39,27 +39,27 @@ test('unpaid work only in Ontario; abroad only when travel is covered', () => {
   assert.equal(why({ region: 'abroad' }), 'Abroad, travel not covered');
   assert.equal(why({ region: 'abroad', travelPaid: true }), null);
 });
-test('six petals, and unknowns ask instead of passing', () => {
-  const ps = petals({ ...base, age: null, union: 'unknown', pay: { status: 'unknown' } }, profile);
+test('six facts, and unknowns ask instead of passing', () => {
+  const ps = facts({ ...base, age: null, union: 'unknown', pay: { status: 'unknown' } }, profile);
   assert.equal(ps.length, 6);
   assert.deepEqual(ps.map((p) => p.state), ['ask', 'yes', 'ask', 'ask', 'yes', 'yes']);
 });
 test('weekly rehearsals far away are flagged and sort lower', () => {
   const far = { ...base, region: 'ontario', commute: true };
-  assert.equal(petals(far, profile)[1].state, 'ask');
-  assert.ok(score(far, petals(far, profile), profile, NOW) < score(base, petals(base, profile), profile, NOW) - 14);
+  assert.equal(facts(far, profile)[1].state, 'ask');
+  assert.ok(score(far, facts(far, profile), profile, NOW) < score(base, facts(base, profile), profile, NOW) - 14);
 });
 test('an agency elsewhere must say it takes talent from here', () => {
   const agent = { ...base, kind: 'agent', type: 'agency', region: 'ontario' };
-  assert.equal(petals(agent, profile)[1].state, 'ask');
-  assert.equal(petals({ ...agent, reach: true }, profile)[1].state, 'yes');
+  assert.equal(facts(agent, profile)[1].state, 'ask');
+  assert.equal(facts({ ...agent, reach: true }, profile)[1].state, 'yes');
 });
 test('a required skill the actor does not list is a miss, not a question', () => {
-  assert.equal(petals({ ...base, requires: ['volleyball'] }, profile)[5].state, 'no');
-  assert.equal(petals({ ...base, requires: ['dance'] }, profile)[5].state, 'yes');
+  assert.equal(facts({ ...base, requires: ['volleyball'] }, profile)[5].state, 'no');
+  assert.equal(facts({ ...base, requires: ['dance'] }, profile)[5].state, 'yes');
 });
 test('better matches sort first', () => {
   const { open } = review([{ ...base, id: 'weak', union: 'unknown', themes: [], skills: [] }, { ...base, id: 'strong' }], profile, defaultPrefs, NOW);
   assert.deepEqual(open.map((l) => l.id), ['strong', 'weak']);
-  assert.ok(score(base, petals(base, profile), profile, NOW) <= 100);
+  assert.ok(score(base, facts(base, profile), profile, NOW) <= 100);
 });

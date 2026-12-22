@@ -32,14 +32,17 @@ No dependencies and no build step. Pages serves `docs/` as it is.
 
 ## Design
 
-A cute, quiet blog in pastel pink and sage on cream. Flat colour, real objects and generous width. An earlier version used gingham, stitching and stickers; it read as childish and cluttered, so don't bring patterns back.
+A cut-paper garden: real rose engravings, theatre tickets and torn paper around a calm page. Think of a 2010s blog with a collage for a header. Earlier versions tried gingham and stickers (childish), then flat colour (bland), then a picture on every listing (strange). Don't go back to any of them.
 
-- **Colour has jobs.** Pink means yes: petals that match, saved hearts, the main button. Sage sits behind pictures. Text is deep green. Nothing else gets a colour.
-- **Use the whole width.** A pick spreads across the page as picture, words and flower; lists are tables with a column for each fact. Side margins are `--edge`. Don't centre a narrow column on a desktop.
-- **Two typefaces.** Cherry Swash for the title and every heading, so they always match. Overlock for everything else, including buttons and labels.
-- **The flower means something.** Six petals are the six requirements, clockwise from the top (age, where, pay, union, part, skills). Pink matches, a dashed outline isn't stated and is worth asking, a gap with a cross doesn't match. On a pick, each fact is written beside its own petal.
-- **Pictures are real objects** cut out in their own colours, one for each pick. A listing's type picks its picture (`SHELF` in `app.js`). Add only CC0 or public-domain photographs, and record them in `docs/img/CREDITS.md`.
-- **Three places, one flow.** Roles, Saved, Agents. The actor's details and search goals stay in Settings. A fact appears in one place only.
-- Things that land use `--spring`, things that travel use `--settle`. Honour reduced motion.
+- **The collage stays at the edges.** It fills the way in, then becomes the header, and a garden closes the page. What you read sits on plain paper. No picture on a listing, and no drawn flowers.
+- **The way in is the header.** One scene, two states: `.locked` and open, with `.opening` between them. The torn page rises, the roses part and settle behind it, the title travels up and the name is written in. Nothing cuts or fades to another screen. Each plant's place in both states is set in `styles.css` (`--x --y --s` open, `--lx --ly` locked).
+- **Listings are notices on a board.** Six at a time; when one comes down, the next goes up. Paper colour is the kind of work: blush for stage, sage for screen and voice, ivory for the rest (`STOCK` in `app.js`).
+- **Say the match in words.** "5 of 6 match, ask about pay". The detail page lists all six facts with a tick, a question mark or a cross.
+- **Three typefaces, three jobs.** Elsie for the title and every heading, so they match. Overlock for everything you read or press. La Belle Aurore, handwritten in rose, only for her name and short notes.
+- **Colour.** Pink wall, cream page, deep green text and main buttons, rose for handwriting and marks.
+- **Use the whole width.** Three notices across on a desktop, two on a tablet, a sideways row on a phone. Lists are tables with a column for each fact. Side margins are `--edge`.
+- **Three places, one flow.** Roles, Saved, Agents. The actor's details and search goals stay in Settings.
+- Things that land use `--spring`, things that travel use `--settle`, the opening uses `--glide`. Honour reduced motion.
+- Add only CC0 or public-domain pictures, and record them in `docs/img/CREDITS.md`.
 - The actor's name appears only after unlocking, from the vault.
 - Check new work at 390px, 820px, 1366px and 1920px.

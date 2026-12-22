@@ -1,21 +1,21 @@
 # Picture credits
 
-Cut-outs of real objects, from pictures in the public domain or released under CC0. Backgrounds were removed; nothing else was changed beyond a little brightness.
+Real prints from museum collections, in the public domain or released under CC0. They were cut out of their backgrounds, and their colour was lifted a little.
 
-| File | Object | From |
+| File | Print | From |
 |---|---|---|
-| rose2 | [‘Empress Josephine’ or Frankfort Rose (Rosa turbinata), from "Les Roses" by Claude-Antoine Thory](https://www.metmuseum.org/art/collection/search/762055), 1817–24 | The Metropolitan Museum of Art |
-| slippers | [Evening slippers](https://www.metmuseum.org/art/collection/search/156180), 1830–45 | The Metropolitan Museum of Art |
-| slippers2 | [Evening slippers](https://www.metmuseum.org/art/collection/search/156147), 1845–65 | The Metropolitan Museum of Art |
-| greenshoes | [Evening slippers](https://www.metmuseum.org/art/collection/search/156178), 1835–45 | The Metropolitan Museum of Art |
-| parasol | [Parasol](https://www.metmuseum.org/art/collection/search/158202), 1860–69 | The Metropolitan Museum of Art |
-| fan | [Fan](https://www.metmuseum.org/art/collection/search/209552), Between 1816 and 1830 | The Metropolitan Museum of Art |
-| opera | [Opera glasses and case owned by Mary Church Terrell](https://nmaahc.si.edu/object/nmaahc_A2017.13.1.16ab), 1950s | Smithsonian Institution |
-| mic | [Microphone covered by crystals used by Janet Jackson](https://nmaahc.si.edu/object/nmaahc_2021.28.6), 2010s | Smithsonian Institution |
-| radio | [Radio owned by Herman and Minnie Roundtree](https://nmaahc.si.edu/object/nmaahc_2012.155.9), 1940s | Smithsonian Institution |
-| case | [Samsonite hat box suitcase from Mae's Millinery Shop](https://nmaahc.si.edu/object/nmaahc_2016.48.43), 1940s | Smithsonian Institution |
-| player | [Linguaphone Phonograph](https://n2t.net/ark:/65665/oh684eeaa70-d729-4e70-85bb-9f41c09504a0), 1910s | Smithsonian Institution |
-| kodak | [Original Kodak Camera, Serial No. 540](https://n2t.net/ark:/65665/bq99ca746b5-e376-704b-e053-15f76fa0b4fa), 1880s | Smithsonian Institution |
-| tv | [Philco "Predicta" television](https://commons.wikimedia.org/wiki/File:Predicta_model_television_1958-59_DMA.jpg), 1958–59 | Dallas Museum of Art; photo by FA2010, public domain, Wikimedia Commons |
-| phone | [Western Electric D1 telephone](https://commons.wikimedia.org/wiki/File:Western_Electric_D1_202_-_Telephone_Museum_-_Waltham,_Massachusetts_-_DSC08110.jpg) | Telephone Museum, Waltham; photo by Daderot, CC0, Wikimedia Commons |
-| cine | [Dekko 9.5 mm film camera](https://commons.wikimedia.org/wiki/File:Filmcamera_van_het_merk_Dekko_-_INDUS_V09783.JPG) | CC0, Wikimedia Commons |
+| china | [China or Bengal Rose](https://clevelandart.org/art/1943.138), from "Les Roses", after Pierre-Joseph Redouté, 1817–24 | The Cleveland Museum of Art, CC0 |
+| pasture | [Pasture Rose](https://clevelandart.org/art/1959.15), from "Les Roses", after Pierre-Joseph Redouté, 1817–24 | The Cleveland Museum of Art, CC0 |
+| villosa | [Rosa villosa, pomifera](https://clevelandart.org/art/1955.470), from "Les Roses", after Pierre-Joseph Redouté, 1817–24 | The Cleveland Museum of Art, CC0 |
+| cabbage | [Cabbage Rose](https://clevelandart.org/art/1959.14), from "Les Roses", after Pierre-Joseph Redouté, 1817–24 | The Cleveland Museum of Art, CC0 |
+| brier | [Brier Bush Rose or Dog Rose](https://clevelandart.org/art/1959.17), from "Les Roses", after Pierre-Joseph Redouté, 1817–24 | The Cleveland Museum of Art, CC0 |
+| gallica | [Rosa Gallica](https://clevelandart.org/art/1955.471), from "Les Roses", after Pierre-Joseph Redouté, 1817–24 | The Cleveland Museum of Art, CC0 |
+| agatha | [Agatha Rose](https://clevelandart.org/art/1959.20), from "Les Roses", after Pierre-Joseph Redouté, 1817–24 | The Cleveland Museum of Art, CC0 |
+| cinnamon | [Rosa cinnamomea](https://clevelandart.org/art/1955.472), from "Les Roses", after Pierre-Joseph Redouté, 1817–24 | The Cleveland Museum of Art, CC0 |
+| hyacinth | [Garden Hyacinth](https://clevelandart.org/art/1955.143), from "The Botanical Magazine", 1806 | The Cleveland Museum of Art, CC0 |
+| lily | [Smooth-stalked Martagon Lily](https://clevelandart.org/art/1955.145), from "The Botanical Magazine", 1814 | The Cleveland Museum of Art, CC0 |
+| butterfly, grain, grain-soft | [Plantae et Papiliones rariores](https://clevelandart.org/art/1949.414), Georg Dionysius Ehret, 1748: one butterfly, and the paper of its margins | The Cleveland Museum of Art, CC0 |
+| ticket-doctor | [Ticket for Henry Fielding’s "The Mock Doctor"](https://www.metmuseum.org/art/collection/search/416872), after William Hogarth, 1792 | The Metropolitan Museum of Art, public domain |
+| ticket-drury | [Benefit Ticket for Joe Miller](https://www.metmuseum.org/art/collection/search/396306), after William Hogarth, 1794–99 | The Metropolitan Museum of Art, public domain |
+
+The torn edges, the paper strip and the tape were made for this site.

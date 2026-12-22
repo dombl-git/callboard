@@ -12,7 +12,7 @@ const strip = (s) => s.replace(/^import .*$/gm, '').replace(/^export /gm, '');
 // Each file keeps its own scope, handing over only the names app.js imports.
 const names = (s) => [...s.matchAll(/^export (?:async )?(?:function|const) (\w+)/gm)].map((m) => m[1]);
 const mod = (f) => { const s = read(f); return `const {${names(s)}} = (() => {${strip(s)}\nreturn {${names(s)}};})();`; };
-const js = `globalThis.CALLBOARD_IMG = ${JSON.stringify(pics)};\nglobalThis.CALLBOARD_VAULT = ${read('vault.json').trim()};\n${mod('engine.js')}\n${mod('lock.js')}\n${strip(read('app.js'))}`.replaceAll('</script', '<\\/script');
+const js = `globalThis.CALLBOARD_VAULT = ${read('vault.json').trim()};\n${mod('engine.js')}\n${mod('lock.js')}\n${strip(read('app.js'))}`.replaceAll('</script', '<\\/script');
 const html = inline(read('index.html'))
   .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n/, '').replace(/<link rel="preload"[^>]*>\n/, '')
   .replace(/href="icon.svg"/, `href="data:image/svg+xml;base64,${read('icon.svg', 'base64')}"`)

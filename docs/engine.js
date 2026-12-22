@@ -52,10 +52,10 @@ export function cull(l, profile, prefs, now = today()) {
 }
 
 /**
- * Six requirements, six petals. Each is 'yes', 'ask' (not stated, worth asking) or 'no'.
- * The order is the order of the petals, clockwise from the top.
+ * The six facts that decide a fit. Each is 'yes', 'ask' (not stated, worth asking) or 'no'.
+ * They're shown in this order.
  */
-export function petals(l, profile) {
+export function facts(l, profile) {
   const r = profile.rules;
   const agent = l.kind === 'agent';
   const out = [];
@@ -101,7 +101,7 @@ const sentence = (list) => {
   return s[0].toUpperCase() + s.slice(1);
 };
 
-/** 0 to 100. Used for ordering only; the actor sees petals, not a number. */
+/** 0 to 100. Used for ordering only; the actor sees the facts, not a number. */
 export function score(l, ps, profile, now = today()) {
   const weight = { age: 22, place: 18, pay: 14, union: 12, part: 20, skills: 14 };
   let s = 0;
@@ -123,8 +123,8 @@ export function review(listings, profile, prefs, now = today()) {
   const open = [], culled = [];
   for (const l of listings) {
     const reason = cull(l, profile, prefs, now);
-    const ps = petals(l, profile);
-    const item = { ...l, petals: ps, matched: ps.filter((p) => p.state === 'yes').length, score: score(l, ps, profile, now), left: daysUntil(l.deadline, now) };
+    const ps = facts(l, profile);
+    const item = { ...l, facts: ps, matched: ps.filter((p) => p.state === 'yes').length, score: score(l, ps, profile, now), left: daysUntil(l.deadline, now) };
     if (reason) culled.push({ ...item, reason }); else open.push(item);
   }
   open.sort((a, b) => b.score - a.score || (a.left ?? 999) - (b.left ?? 999));

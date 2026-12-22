@@ -10,6 +10,6 @@ Claude Code does the research and publishes an encrypted file. The site unlocks 
 
 **To publish**, set Settings → Pages → Deploy from a branch → `main` / `docs`.
 
-Fonts: Cherry Swash and Overlock (SIL Open Font License). See `docs/fonts/LICENSE.txt`.
+Fonts: Elsie, Overlock and La Belle Aurore (SIL Open Font License). See `docs/fonts/LICENSE.txt`.
 
-Pictures: real objects from museum collections, in the public domain or released under CC0, listed in `docs/img/CREDITS.md`.
+Pictures: botanical engravings and theatre tickets from museum collections, in the public domain or released under CC0, listed in `docs/img/CREDITS.md`.

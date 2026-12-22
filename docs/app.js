@@ -15,26 +15,13 @@ const store = {
   set(k, v) { try { localStorage.setItem(`callboard.${k}`, JSON.stringify(v)); } catch { /* private mode: keep going in memory */ } },
 };
 
-/* ---------- Pictures and petals ---------- */
-const file = (n) => globalThis.CALLBOARD_IMG?.[n] ?? `img/${n}.webp`; // the one-file preview carries its own pictures
-// Each kind of work and the objects that stand for it, all real things from museum collections.
-const SHELF = { film: ['cine', 'kodak'], tv: ['tv'], commercial: ['tv', 'radio'], student: ['kodak', 'cine'], theatre: ['opera', 'fan', 'slippers2', 'parasol'], dance: ['greenshoes', 'slippers', 'slippers2'], voice: ['mic', 'radio'], background: ['parasol', 'case'], program: ['player', 'greenshoes', 'case'], agency: ['phone'] };
-const prop = (l) => l.prop || SHELF[l.type][0];
-const pic = (n) => `<img src="${file(n)}" alt="" draggable="false">`;
-
-const PETAL = 'M0-9C-6-23-36-44-36-70-36-91-16-99-3-94Q0-93 3-94C16-99 36-91 36-70 36-44 6-23 0-9Z';
-const ART = {
-  yes: (tiny) => `<path class="yes" d="${PETAL}"/>${tiny ? '' : '<path class="vein" d="M0-32v24M-10-34C-15-44-19-50-20-59M10-34C15-44 19-50 20-59" transform="translate(0-22)"/>'}`,
-  ask: () => '<path class="ask" d="M0-16C-6-28-33-46-33-70-33-88-15-96-3-91Q0-90 3-91C15-96 33-88 33-70 33-46 6-28 0-16Z"/>',
-  no: () => '<path class="x" d="M-12-72 12-48M12-72-12-48"/>',
-};
+/* ---------- Paper and ink ---------- */
+// The colour of the paper is the kind of work: blush for stage, sage for screen and voice, ivory for the rest.
+const STOCK = { theatre: 'blush', dance: 'blush', film: 'sage', tv: 'sage', commercial: 'sage', student: 'sage', voice: 'sage' };
+const stock = (l) => STOCK[l.type] ?? '';
 const SAYS = { yes: 'matches', ask: 'worth asking', no: 'doesn’t match' };
-const bloom = (states, tiny = false) => `<svg class="bloom ${tiny ? 'tiny' : ''}" viewBox="-100 -100 200 200" aria-hidden="true">${states.map((s, i) => `<g style="--a:${i * 60}deg;--i:${i}">${ART[s](tiny)}</g>`).join('')}<circle r="${tiny ? 17 : 14}" fill="#f6dc97"/>${tiny ? '' : `<g fill="#e3b95e">${Array.from({ length: 12 }, (_, k) => `<circle cx="${(21 * Math.cos(k * Math.PI / 6)).toFixed(1)}" cy="${(21 * Math.sin(k * Math.PI / 6)).toFixed(1)}" r="2.3"/>`).join('')}</g>`}</svg>`;
-// A loose petal, tilted and without the notch so it can't be mistaken for the Save heart.
-const LOOSE = 'M0-4C-7-26-31-46-31-70-31-90-16-100 0-100 16-100 31-90 31-70 31-46 7-26 0-4Z';
-const petal = (state) => `<svg class="petal" viewBox="-52 -104 104 104" aria-hidden="true">${state === 'no' ? ART.no() : `<path class="${state}" d="${LOOSE}" transform="rotate(38 0-52)"/>`}</svg>`;
-const states = (l) => l.petals.map((p) => p.state);
-const FULL = Array(6).fill('yes');
+const INK = { yes: 'M4 13.5c2 1.7 3.6 3.6 5 6C11.5 13 15.5 7.5 20.5 4', ask: 'M7.5 8.2C7.6 5 10 3.4 12.5 3.6c2.7.2 4.5 2 4.3 4.4-.3 3.2-4.4 3.4-4.6 7.2M12 20.3l.1.1', no: 'M5 5.5C9.5 9.5 14 14 18.5 19.5M18 5C14 9 9.5 14.5 6 19.5' };
+const mark = (state) => `<svg class="mark ${state}" viewBox="0 0 24 24" aria-hidden="true"><path d="${INK[state]}"/></svg>`;
 
 const HEART = 'M12 21C5.5 16.5 2.6 12.7 3.1 9 3.7 5 8.8 4 12 8.2 15.2 4 20.3 5 20.9 9 21.4 12.7 18.5 16.5 12 21Z';
 const ICON = {
@@ -65,11 +52,7 @@ function due(l) {
   return l.left <= 14 ? `${l.left} days left` : l.dueText || `Closes ${day(l.deadline)}`;
 }
 
-function recompute() {
-  ({ open, culled } = review(bundle.listings, bundle.profile, prefs, today()));
-  const nth = {}; // walk each shelf in order so neighbours rarely share a prop
-  for (const l of open.concat(culled)) { const shelf = SHELF[l.type]; l.prop = shelf[(nth[l.type] = (nth[l.type] ?? -1) + 1) % shelf.length]; }
-}
+const recompute = () => { ({ open, culled } = review(bundle.listings, bundle.profile, prefs, today())); };
 const roles = () => open.filter((l) => l.kind === 'role');
 const agents = () => open.filter((l) => l.kind === 'agent');
 const queue = () => roles().filter((l) => !status(l) && l.score >= (bundle.profile.reviewFrom ?? 0));
@@ -88,24 +71,26 @@ function tally() {
 
 /* ---------- Pieces ---------- */
 const dueLine = (l) => `<p class="due ${soon(l) ? 'soon' : ''}">${esc(due(l))}</p>`;
-/** The six facts. In the round they sit beside their petals; otherwise each carries its own. */
-const facts = (l, round = false) => `<dl class="facts ${round ? 'round' : ''}">${round ? `<div class="flower sewn">${bloom(states(l))}</div>` : ''}${l.petals.map((p) => `
-  <div class="f-${p.key}">${petal(p.state)}<dt>${esc(p.label)}<span class="sr"> (${SAYS[p.state]})</span></dt><dd>${esc(p.text)}</dd></div>`).join('')}</dl>`;
+const ASK = { age: 'ages', place: 'location', pay: 'pay', union: 'the union', part: 'the part', skills: 'skills' };
+const and = (a) => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`;
+const but = (l) => { // what's left once the matches are counted
+  const of = (state) => and(l.facts.filter((p) => p.state === state).map((p) => ASK[p.key]));
+  return [of('no') && `but not ${of('no')}`, of('ask') && `ask about ${of('ask')}`].filter(Boolean).join(', ');
+};
+const matched = (l) => l.matched === 6 ? 'All 6 match' : `${l.matched} of 6 match`;
 const heart = (l) => `<button class="heart" data-save="${esc(l.id)}" aria-pressed="${kept(l)}" aria-label="Save ${esc(l.title)}">${ICON.heart}</button>`;
 const name = (l) => `<h3><button data-open="${esc(l.id)}">${esc(l.title)}</button>${isNew(l) ? '<span class="new">New</span>' : ''}</h3>`;
-const fact = (l, key) => esc(l.petals.find((p) => p.key === key).text);
-const matched = (l) => `${l.matched} of 6 match${l.petals.some((p) => p.state === 'ask') ? `, ask about ${l.petals.filter((p) => p.state === 'ask').map((p) => p.label.toLowerCase()).join(', ')}` : ''}`;
+const fact = (l, key) => esc(l.facts.find((p) => p.key === key).text);
 
-const COLS = { role: ['Role', 'Kind', 'Where', 'Pay', 'Closes'], agent: ['Agency', 'Where', 'Union', 'Fees'] };
-const cols = (kind) => `<div class="cols" aria-hidden="true"><span></span>${COLS[kind].map((c) => `<span>${c}</span>`).join('')}</div>`;
+const COLS = { role: ['Role', 'Kind', 'Where', 'Pay', 'Closes', 'Match'], agent: ['Agency', 'Where', 'Union', 'Fees'] };
+const cols = (kind) => `<div class="cols" aria-hidden="true">${COLS[kind].map((c) => `<span>${c}</span>`).join('')}</div>`;
 const row = (l) => `<li class="row" data-id="${esc(l.id)}">
-    <div class="flower" title="${esc(matched(l))}">${bloom(states(l), true)}<span class="sr">${esc(matched(l))}</span></div>
     <div class="what">${name(l)}<p class="part">${esc(l.part)}</p></div>
     ${l.kind === 'agent' ? '' : `<p class="cell kind">${TYPE[l.type]}</p>`}<p class="cell">${esc(l.place)}</p>
     ${l.kind === 'agent' ? `<p class="cell">${fact(l, 'union')}</p>` : ''}<p class="cell pay">${fact(l, 'pay')}</p>
-    ${l.kind === 'agent' ? '' : `<p class="cell ${soon(l) ? 'soon' : ''}">${esc(due(l))}</p>`}${heart(l)}
+    ${l.kind === 'agent' ? '' : `<p class="cell ${soon(l) ? 'soon' : ''}">${esc(due(l))}</p><p class="cell">${l.matched} of 6${but(l) && ` <small>${but(l)[0].toUpperCase() + but(l).slice(1)}</small>`}</p>`}${heart(l)}
   </li>`;
-const tile = (l) => `<div class="tile">${l.deadline ? `<span class="sr">Closes </span>${new Intl.DateTimeFormat('en-CA', { month: 'short' }).format(new Date(`${l.deadline}T12:00`)).replace('.', '')}<b>${+l.deadline.slice(8)}</b>` : 'Any time'}</div>`;
+const tile = (l) => `<div class="tile ${l.deadline ? '' : 'any'}">${l.deadline ? `<span class="sr">Closes </span><span>${new Intl.DateTimeFormat('en-CA', { month: 'short' }).format(new Date(`${l.deadline}T12:00`)).replace('.', '')}</span><b>${+l.deadline.slice(8)}</b>` : 'Any time'}</div>`;
 const todo = (l, sent) => `
   <li class="row" data-id="${esc(l.id)}">
     <button class="check" role="checkbox" aria-checked="${sent}" data-set="${sent ? 'saved' : 'sent'}" data-for="${esc(l.id)}" aria-label="Sent my application for ${esc(l.title)}"></button>
@@ -128,7 +113,7 @@ const views = {
           ${pick('where', 'Location', [['', 'Anywhere'], ['local', bundle.profile.areaLabel || 'Near home'], ['ontario', 'In Ontario'], ['remote', 'From home']])}
           ${pick('sort', 'Order', [['fit', 'Best fit'], ['soon', 'Closing soon'], ['new', 'Newest'], ['paid', 'Paid first']])}
         </div></div>
-        <div class="feed">${cols('role')}<ul id="list">${list()}</ul></div>
+        <div class="feed paper">${cols('role')}<ul id="list">${list()}</ul></div>
         <div id="more">${more()}</div>
       </section>`;
   },
@@ -138,26 +123,26 @@ const views = {
     const saved = by('saved'), sent = by('sent');
     if (!saved.length && !sent.length) return `
       <div class="head"><h1>Nothing saved yet</h1></div>
-      <div class="done"><div class="flower sewn">${bloom(Array(6).fill('ask'))}</div><p>Save a role and it waits here until you apply.</p><a class="btn main" href="#roles">Find roles</a></div>`;
+      <div class="done paper"><p>Save a role and it waits here until you apply.</p><a class="btn main" href="#roles">Find roles</a></div>`;
     return `
       <div class="head"><div><h1>${saved.length ? `${saved.length} to apply for` : 'All sent'}</h1>${saved.length ? '<p>Soonest first. Tick each one off once you’ve applied.</p>' : ''}</div></div>
-      <div class="lists ${saved.length && sent.length ? 'two' : ''}">${saved.length ? `<section>${sent.length ? '<h2>To send</h2>' : ''}<ul class="sheaf">${saved.map((l) => todo(l, false)).join('')}</ul></section>` : ''}
-      ${sent.length ? `<section>${saved.length ? '<h2>Sent</h2>' : ''}<ul class="sheaf sent">${sent.map((l) => todo(l, true)).join('')}</ul></section>` : ''}</div>`;
+      <div class="lists ${saved.length && sent.length ? 'two' : ''}">${saved.length ? `<section>${sent.length ? '<h2>To send</h2>' : ''}<ul class="sheaf paper">${saved.map((l) => todo(l, false)).join('')}</ul></section>` : ''}
+      ${sent.length ? `<section>${saved.length ? '<h2>Sent</h2>' : ''}<ul class="sheaf sent paper">${sent.map((l) => todo(l, true)).join('')}</ul></section>` : ''}</div>`;
   },
 
   agents() {
     const a = agents();
     return `
-      <div class="head"><div><h1>${count(a.length, 'agency', 'agencies')} to try</h1><p>${esc(bundle.profile.agentNote || '')}</p></div>${key(a)}</div>
-      <div class="feed agents">${cols('agent')}<ul>${a.map(row).join('')}</ul></div>`;
+      <div class="head"><div><h1>${count(a.length, 'agency', 'agencies')} to try</h1><p>${esc(bundle.profile.agentNote || '')}</p></div></div>
+      <div class="feed agents paper">${cols('agent')}<ul>${a.map(row).join('')}</ul></div>`;
   },
 };
 const pickTitle = (q) => q.length ? `${count(q.length, 'pick')} to review` : 'All caught up';
+const ROOM = 6; // notices on the board at once; the next goes up when one comes down
+const note = (q) => q.length ? `<p class="hand">best fit first, searched ${day(lastRun())}</p>` : '';
 const picks = (q = queue()) => `
-  <div class="head"><div><h1>${pickTitle(q)}</h1>${q.length ? `<p>Best fit first, from the ${day(lastRun())} search</p>` : ''}</div>${key(roles())}</div>
-  <div class="deck" id="deck">${deck(q)}</div>`;
-/** What the petals mean. Only explains the ones on this page. */
-const key = (ls) => `<div class="key"><span>${petal('yes')}Matches</span><span>${petal('ask')}Not stated, worth asking</span>${ls.some((l) => states(l).includes('no')) ? `<span>${petal('no')}Doesn’t match</span>` : ''}</div>`;
+  <div class="head"><h1>${pickTitle(q)}</h1>${note(q)}</div>
+  <ul class="board" id="board">${board(q)}</ul>`;
 const more = () => `${bundle.watch?.length ? `<h2 class="sub">Coming up</h2><ul class="ahead">${bundle.watch.map((w) => `<li><a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${esc(w.title)}</a><p>${esc(w.detail)}</p><p class="when">${esc(w.when)}</p></li>`).join('')}</ul>` : ''}${[
   drawer('passed', 'Passed', roles().filter((l) => status(l) === 'passed').map((l) => `<li><span>${esc(l.title)}</span><button class="btn" data-set="" data-for="${esc(l.id)}">Bring back</button></li>`)),
   drawer('out', 'Ruled out', culled.map((l) => `<li><span>${esc(l.title)}</span><span class="meta">${esc(l.reason)}${l.reasonText ? `. ${esc(l.reasonText)}` : ''}</span></li>`)),
@@ -179,35 +164,37 @@ function list() {
   return items.map(row).join('') || '<li class="none">No roles match. Try a wider search.</li>';
 }
 
-const card = (l, depth) => `
-  <article class="card d${depth}" data-id="${esc(l.id)}" ${depth ? 'aria-hidden="true" inert' : ''}>
-    <figure class="panel">${pic(prop(l))}<figcaption>${TYPE[l.type]}</figcaption></figure>
-    <div class="post">
-      ${dueLine(l)}<h2>${esc(l.title)}</h2><p class="byline">${esc(l.company)}</p>
-      <p class="sum">${esc(l.summary)}</p>
-      <div class="acts">
-        <button class="btn main" data-act="saved">${ICON.heart}Save</button>
-        <button class="btn" data-act="passed">Pass</button>
-        <button class="btn" data-open="${esc(l.id)}">Read more</button>
-      </div>
-    </div>
-    ${facts(l, true)}
-    <span class="verdict save">Save</span><span class="verdict pass">Pass</span>
-  </article>`;
-
-function deck(q) {
-  if (q.length) return q.slice(0, 3).map(card).reverse().join('');
+const notice = (l, i) => `
+  <li class="notice paper ${stock(l)}" data-id="${esc(l.id)}" style="--i:${i}">
+    <p class="meta-line"><span>${TYPE[l.type]}</span><span class="${soon(l) ? 'soon' : ''}">${esc(due(l))}</span></p>
+    <h2><button data-open="${esc(l.id)}">${esc(l.title)}</button></h2><p class="byline">${esc(l.company)}</p>
+    <p class="sum">${esc(l.summary)}</p>
+    <dl class="bits">${['part', 'place', 'pay'].map((k) => `<div><dt>${k === 'place' ? 'Where' : k === 'pay' ? 'Pay' : 'Part'}</dt><dd>${fact(l, k)}</dd></div>`).join('')}</dl>
+    <p class="hand fit">${matched(l)}${but(l) && `, ${but(l)}`}</p>
+    <div class="acts"><button class="btn main" data-act="saved" data-for="${esc(l.id)}">${ICON.heart}Save</button><button class="btn" data-act="passed" data-for="${esc(l.id)}">Pass</button><button class="link" data-open="${esc(l.id)}">Read more</button></div>
+  </li>`;
+function board(q) {
+  if (q.length) return q.slice(0, ROOM).map(notice).join('');
   const n = open.filter((l) => status(l) === 'saved').length;
-  return `<div class="done"><div class="flower sewn">${bloom(FULL)}</div><p>${n ? `You have ${count(n, 'application')} to send. ` : ''}New picks appear here after the next search.</p>${n ? '<a class="btn main" href="#saved">Go to saved</a>' : ''}</div>`;
+  return `<li class="done paper"><p>${n ? `You have ${count(n, 'application')} to send. ` : ''}New picks go up here after the next search.</p>${n ? '<a class="btn main" href="#saved">Go to saved</a>' : ''}</li>`;
 }
-/** Redraws the stack after a choice made elsewhere on the page, without moving what she's looking at. */
-function repick(anchor) {
-  const was = $('.card.d0')?.dataset.id, q = queue(), y = anchor.getBoundingClientRect().top;
-  if (q[0]?.id === was) $('#picks h1').textContent = pickTitle(q); // the front card stays put
-  if (q[0]?.id !== was || !q[0]) $('#picks').innerHTML = picks(q);
-  else for (const [i, c] of [[1, $('.card.d1')], [2, $('.card.d2')]]) if (c?.dataset.id !== q[i]?.id) { c?.remove(); if (q[i]) $('#deck').insertAdjacentHTML('afterbegin', card(q[i], i)); }
-  if (q[0]?.id !== was) wireDeck();
-  scrollBy({ top: anchor.getBoundingClientRect().top - y, behavior: 'instant' });
+/** Brings the board up to date. Notices that stay glide to their new place, and new ones are put up. */
+function repin(anchor) {
+  const ul = $('#board'), q = queue(), want = q.slice(0, ROOM), y = anchor?.getBoundingClientRect().top;
+  const was = new Map($$('.notice', ul).map((e) => [e.dataset.id, e.getBoundingClientRect()]));
+  $('#picks h1').textContent = pickTitle(q);
+  if (!want.length) { ul.innerHTML = board(q); $('#picks .head .hand')?.remove(); }
+  else {
+    for (const e of $$('.notice', ul)) if (!want.some((l) => l.id === e.dataset.id)) e.remove();
+    want.forEach((l, i) => { const at = ul.children[i]; if (at?.dataset.id !== l.id) { at ? at.insertAdjacentHTML('beforebegin', notice(l, i)) : ul.insertAdjacentHTML('beforeend', notice(l, i)); } });
+  }
+  if (anchor) scrollBy({ top: anchor.getBoundingClientRect().top - y, behavior: 'instant' });
+  if (calm.matches || anchor) return;
+  for (const e of $$('.notice', ul)) {
+    const a = was.get(e.dataset.id), b = e.getBoundingClientRect();
+    if (!a) e.animate([{ opacity: 0, transform: 'translateY(-30px) rotate(3deg)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 160, easing: SPRING, fill: 'backwards' });
+    else if (Math.abs(a.left - b.left) + Math.abs(a.top - b.top) > 2) e.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 560, easing: SETTLE });
+  }
 }
 
 /* ---------- Navigation ---------- */
@@ -219,7 +206,6 @@ function show(name, animate = true) {
   tab = name;
   const view = $('#view'), y = scrollY;
   view.innerHTML = views[name]();
-  if (name === 'roles') wireDeck();
   tally();
   for (const a of $$('.tabs a')) { if (a.dataset.tab === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   view.classList.remove('enter');
@@ -235,106 +221,37 @@ const route = () => {
 };
 addEventListener('hashchange', () => bundle && route());
 
-/* ---------- Deck ---------- */
-function wireDeck() {
-  const top = $('.card.d0');
-  if (!top) return;
-  let x0, y0, dx = 0, t0, live = false;
-  const say = (v) => { $('.verdict.save', top).style.opacity = Math.max(0, Math.min(1, (v - 30) / 80)); $('.verdict.pass', top).style.opacity = Math.max(0, Math.min(1, (-v - 30) / 80)); };
-  top.addEventListener('pointerdown', (e) => {
-    if (e.button || e.target.closest('button,a') || (e.pointerType === 'mouse' && !e.target.closest('.panel'))) return;
-    x0 = e.clientX; y0 = e.clientY; t0 = e.timeStamp; dx = 0; live = true;
-  });
-  top.addEventListener('pointermove', (e) => {
-    if (!live) return;
-    dx = e.clientX - x0;
-    if (!top.classList.contains('drag')) {
-      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - y0)) return;
-      top.classList.add('drag'); top.setPointerCapture(e.pointerId);
+/* ---------- Taking a notice down ---------- */
+async function act(id, s) {
+  const el = $(`.notice[data-id="${id}"]`);
+  if (!el || el.inert) return;
+  el.inert = true; decide(id, s);
+  if (!calm.matches) { // a copy leaves, so the board can close up at the same moment
+    const r = el.getBoundingClientRect(), ghost = el.cloneNode(true);
+    ghost.removeAttribute('data-id'); Object.assign(ghost.style, { position: 'absolute', left: `${r.left}px`, top: `${r.top}px`, width: `${el.offsetWidth}px`, height: `${el.offsetHeight}px`, margin: 0 });
+    $('#bits').append(ghost);
+    let go;
+    if (s === 'saved') { // lifted off, then folded away into the Saved tab
+      const t = $('.tabs a[data-tab=saved]').getBoundingClientRect();
+      go = ghost.animate([{ transform: 'none' }, { transform: 'translateY(-14px) scale(1.03) rotate(1.5deg)', offset: .28, easing: 'cubic-bezier(.55,0,.35,1)' }, { opacity: 1, offset: .88 }, { transform: `translate(${t.left + t.width / 2 - r.left - r.width / 2}px, ${t.top + t.height / 2 - r.top - r.height / 2}px) rotate(9deg) scale(.05)`, opacity: 0 }], { duration: 780, fill: 'forwards' });
+    } else { // the tape gives at one corner, and it drops
+      ghost.style.transformOrigin = '18% 0';
+      go = ghost.animate([{ transform: 'none' }, { transform: 'rotate(7deg)', offset: .3, easing: 'cubic-bezier(.45,0,.85,.55)' }, { opacity: 1, offset: .8 }, { transform: `translate(-60px, ${innerHeight - r.top + 80}px) rotate(24deg)`, opacity: .6 }], { duration: 720, fill: 'forwards' });
     }
-    top.style.transform = `translateX(${dx}px) rotate(${dx / 45}deg)`;
-    say(dx);
-  });
-  const end = (e) => {
-    if (!live) return;
-    live = false;
-    const was = top.classList.contains('drag'), speed = dx / Math.max(1, e.timeStamp - t0);
-    top.classList.remove('drag');
-    if (was && e.type === 'pointerup' && (Math.abs(dx) > 130 || Math.abs(speed) > 0.65)) return act(dx > 0 ? 'saved' : 'passed');
-    top.style.transform = ''; say(0);
-  };
-  top.addEventListener('pointerup', end);
-  top.addEventListener('pointercancel', end);
+    go.finished.then(() => { ghost.remove(); if (s === 'saved') bump($('.tabs a[data-tab=saved]'), 'bump'); });
+  }
+  repin(); relist(); $('#more').innerHTML = more();
+  toast(s === 'saved' ? 'Saved' : 'Passed', 'Undo', () => { decide(id, null); if (tab === 'roles') { repin(); relist(); $('#more').innerHTML = more(); } else show(tab, false); });
 }
 
-let busy = false;
-async function act(s) {
-  const top = $('.card.d0');
-  if (!top || busy) return;
-  busy = true;
-  const l = byId(top.dataset.id);
-  decide(l.id, s);
-  // The next page is already coming forward while this one leaves.
-  const rest = queue(), d1 = $('.card.d1'), d2 = $('.card.d2'), h = top.offsetHeight;
-  const from = top.style.transform || 'none', r = top.getBoundingClientRect();
-  $('#picks h1').textContent = pickTitle(rest);
-  Object.assign(top.style, { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 8 });
-  if (d1) d1.className = d1.className.replace('d1', 'd0');
-  if (d2) d2.className = d2.className.replace('d2', 'd1');
-  if (d1 && !calm.matches) $('#deck').animate([{ height: `${h}px` }, { height: `${d1.offsetHeight}px` }], { duration: 420, easing: SETTLE });
-  let fly;
-  if (calm.matches) fly = top.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, fill: 'forwards' });
-  else if (s === 'saved') { // a heart is pressed on, then the page is tucked into the Saved tab
-    top.insertAdjacentHTML('beforeend', `<svg class="slap" viewBox="0 0 24 24"><path d="${HEART}" fill="#f093a9" stroke="#fffefb" stroke-width="2" paint-order="stroke"/></svg>`);
-    $('.slap', top).animate([{ transform: 'scale(2.3) rotate(-24deg)', opacity: 0 }, { transform: 'scale(1) rotate(9deg)', opacity: 1 }], { duration: 260, easing: SPRING, fill: 'backwards' });
-    shower(r.left + r.width / 2, r.top + Math.min(r.height * .4, innerHeight * .5), 10);
-    const t = $('.tabs a[data-tab=saved]').getBoundingClientRect();
-    const to = `translate(${t.left + t.width / 2 - r.left - r.width / 2}px, ${t.top + t.height / 2 - r.top - r.height / 2}px) rotate(7deg) scale(.04)`;
-    fly = top.animate([{ transform: from }, { transform: `${from === 'none' ? '' : from} scale(.97) rotate(-1deg)`, offset: .34, easing: 'cubic-bezier(.55,0,.35,1)' }, { opacity: 1, offset: .9 }, { transform: to, opacity: 0 }], { duration: 760, fill: 'forwards' });
-  } else { // peeled from one corner, then it flutters down
-    top.style.transformOrigin = '0 0';
-    fly = top.animate([{ transform: from }, { transform: `${from === 'none' ? '' : from} rotate(3deg)`, offset: .22, easing: 'cubic-bezier(.45,0,.85,.55)' }, { opacity: 1, offset: .75 }, { transform: `translate(${-innerWidth * .34}px, ${innerHeight * .95}px) rotate(-22deg)`, opacity: 0 }], { duration: 640, fill: 'forwards' });
-  }
-  await fly.finished;
-  if (s === 'saved') bump($('.tabs a[data-tab=saved]'), 'bump');
-  if (tab === 'roles') {
-    top.remove();
-    if (!rest.length) { $('#deck').innerHTML = deck(rest); $('#picks .head p')?.remove(); }
-    else {
-      const front = $('.card.d0');
-      if (front) { front.inert = false; front.removeAttribute('aria-hidden'); }
-      if (rest[2]) $('#deck').insertAdjacentHTML('afterbegin', card(rest[2], 2));
-      wireDeck();
-    }
-    relist(); $('#more').innerHTML = more();
-    const y = $('#deck').getBoundingClientRect().top; // bring the top of the next page back into view
-    if (y < 0) scrollBy({ top: y - 18, behavior: calm.matches ? 'instant' : 'smooth' });
-  }
-  busy = false;
-  toast(s === 'saved' ? 'Saved' : 'Passed', 'Undo', () => {
-    decide(l.id, null); recompute(); show(tab, false);
-    const c = $('.card.d0');
-    if (c && !calm.matches) c.animate([{ transform: s === 'saved' ? 'translateY(-40px) scale(.8) rotate(6deg)' : 'translate(-40vw, 30vh) rotate(-16deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 650, easing: SPRING });
-  });
-}
-
-/* ---------- Falling petals ---------- */
-const scrap = (html, frames, opts) => {
-  $('#bits').insertAdjacentHTML('beforeend', html);
-  const el = $('#bits').lastElementChild;
-  el.animate(frames, { fill: 'both', ...opts }).finished.then(() => el.remove(), () => el.remove());
-};
-const rand = (a, b) => a + Math.random() * (b - a);
-function shower(x, y, n) {
+/* ---------- Sent: a butterfly carries it off ---------- */
+function flyOff(x, y) {
   if (calm.matches) return;
-  for (let i = 0; i < n; i++) {
-    const a = rand(-Math.PI, 0), d = rand(70, 210), dx = Math.cos(a) * d, dy = Math.sin(a) * d * .8, turn = rand(-260, 260), k = rand(.5, 1.05);
-    const at = (px, py, r, s) => `translate(${px - 13}px, ${py - 13}px) rotate(${r}deg) scale(${s})`;
-    scrap(`<svg viewBox="-52 -106 104 104"><path d="${PETAL}" fill="${['#f4a9bb', '#f8cdd7', '#ec92a8'][i % 3]}"/></svg>`,
-      [{ transform: at(x, y, 0, .2), opacity: 1, easing: 'cubic-bezier(.1,.7,.4,1)' }, { transform: at(x + dx, y + dy, turn * .5, k), opacity: 1, offset: .34, easing: 'cubic-bezier(.4,0,.8,.7)' }, { opacity: 1, offset: .8 }, { transform: at(x + dx * 1.4 + rand(-40, 40), y + dy + rand(240, 420), turn, k), opacity: 0 }],
-      { duration: rand(1200, 1900), delay: 90 });
-  }
+  $('#bits').insertAdjacentHTML('beforeend', '<i class="fly away"><b></b><b></b></i>');
+  const el = $('#bits').lastElementChild, side = x < innerWidth / 2 ? 1 : -1, at = (dx, dy, turn, k = 1) => ({ transform: `translate(${x - 37 + dx * side}px, ${y - 16 + dy}px) rotate(${turn * side}deg) scale(${k})` });
+  el.animate([{ ...at(0, 0, 0, .3), opacity: 0 }, { ...at(26, -46, 24), opacity: 1, offset: .16 }, { ...at(130, -84, 48), offset: .38 }, { ...at(190, -230, 12), offset: .62 }, { ...at(420, -y - 90, 40), opacity: 1 }], { duration: 2300, easing: 'ease-in-out', fill: 'both' }).finished.then(() => el.remove());
 }
+
 /* ---------- List motion: rows glide to their new place ---------- */
 function relist() {
   const ul = $('#list'), was = new Map([...ul.children].map((e) => [e.dataset.id, e.getBoundingClientRect().top]));
@@ -359,11 +276,11 @@ let source = null;
 function sheetHtml(l) {
   const agent = l.kind === 'agent';
   const dates = [['Auditions', l.auditions], [agent ? '' : 'Work dates', l.shoots], ['Languages', l.languages]].filter(([k, v]) => k && v);
-  return `<div class="letter">
+  return `<div class="letter ${stock(l)}">
     <button class="close" data-close aria-label="Close">${ICON.close}</button>
     <div class="scroll" tabindex="-1">
       <div class="top">${dueLine(l)}<h2 id="sheet-title">${esc(l.title)}</h2><p class="byline">${esc(l.company)}</p></div>
-      <div class="side">${pic(prop(l))}${facts(l)}</div>
+      <div class="side"><p class="hand">${matched(l)}</p><dl class="facts">${l.facts.map((p) => `<div>${mark(p.state)}<dt>${esc(p.label)}<span class="sr"> (${SAYS[p.state]})</span></dt><dd>${esc(p.text)}</dd></div>`).join('')}</dl></div>
       <div class="text">
         <p class="sum">${esc(l.summary)}</p>
         <h3>Why it fits</h3><p>${esc(l.why)}</p>
@@ -416,7 +333,7 @@ function openSettings() {
     <button class="btn" data-brief>Copy my choices for Claude</button>
     <h3>Privacy</h3>
     <p>Your choices stay on this device.</p>
-    <button class="btn" data-lock>Lock the diary</button></section></div></div>`;
+    <button class="btn" data-lock>Lock the site</button></section></div></div>`;
   $('#settings').showModal();
 }
 function brief() {
@@ -452,24 +369,23 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b || !bundle) return;
   const d = b.dataset;
-  if (d.act) act(d.act);
-  else if (d.open) openSheet(d.open, b.closest('.row,.card'));
+  if (d.act) act(d.for, d.act);
+  else if (d.open) openSheet(d.open, b.closest('.row,.notice'));
   else if (d.save) {
-    const l = byId(d.save), on = kept(l), r = b.getBoundingClientRect();
-    decide(l.id, on ? null : 'saved'); if (tab === 'roles') repick(b);
+    const l = byId(d.save), on = kept(l);
+    decide(l.id, on ? null : 'saved'); if (tab === 'roles') repin(b);
     b.setAttribute('aria-pressed', !on); bump(b, 'pop');
-    if (!on) { bump($('.tabs a[data-tab=saved]'), 'bump'); shower(r.left + r.width / 2, r.top + r.height / 2, 6); }
+    if (!on) bump($('.tabs a[data-tab=saved]'), 'bump');
   } else if ('set' in d) {
     const prev = status(byId(d.for)), r = b.getBoundingClientRect();
     const go = () => { show(tab, false); $(`[data-for="${d.for}"]`)?.focus({ preventScroll: true }); toast(d.set === 'sent' ? 'Sent. Good luck!' : d.set ? 'Back on the list' : prev === 'saved' ? 'Removed' : 'Back in review', 'Undo', () => { decide(d.for, prev); show(tab, false); }); };
     decide(d.for, d.set || null);
-    if (d.set === 'sent') { b.setAttribute('aria-checked', 'true'); shower(r.left + 16, r.top + 16, 12); setTimeout(go, calm.matches ? 0 : 420); } else go();
+    if (d.set === 'sent') { b.setAttribute('aria-checked', 'true'); flyOff(r.left + 16, r.top + 16); setTimeout(go, calm.matches ? 0 : 420); } else go();
   } else if (d.step) {
     const id = d.for, r = b.getBoundingClientRect();
     decide(id, d.step); show(tab, false);
     source = $(`[data-id="${id}"]`); b.outerHTML = nextStep(byId(id)); $('[data-step]')?.focus(); bump($('.tabs a[data-tab=saved]'), 'bump');
-    if (d.step === 'sent') toast('Sent. Good luck!');
-    shower(r.left + r.width / 2, r.top, 8);
+    if (d.step === 'sent') { toast('Sent. Good luck!'); flyOff(r.left + r.width / 2, r.top); }
   } else if ('close' in d) shut(b.closest('dialog'));
   else if (d.copy) copy($(`#${d.copy}`).textContent.trim(), flash(b, 'Copy note'));
   else if (d.ics) calendar(byId(d.ics));
@@ -484,14 +400,8 @@ document.addEventListener('change', (e) => {
   if (f) { filter[f] = e.target.value; relist(); }
   if (p) { prefs = { ...prefs, [p]: e.target.checked }; store.set('prefs', prefs); recompute(); show(tab, false); }
 });
-document.addEventListener('keydown', (e) => {
-  if (tab !== 'roles' || $('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input,select')) return;
-  if (e.key === 'ArrowRight') act('saved');
-  if (e.key === 'ArrowLeft') act('passed');
-});
-
-/* ---------- The diary ---------- */
-const lock = $('#lock'), pass = $('#pass'), msg = (t) => { $('#lock-msg').textContent = t; };
+/* ---------- The way in ---------- */
+const lock = $('#lock-form'), body = document.body, pass = $('#pass'), msg = (t) => { $('#lock-msg').textContent = t; };
 
 // Starts downloading straight away. Unlocking waits for it, and a failed download is tried again next time.
 let loading;
@@ -507,14 +417,13 @@ async function enter(key, quiet) {
   bundle = await openVault(vaultFile, key);
   recompute();
   $('#whose').textContent = `${bundle.profile.name}’s `;
-  $('#belongs').innerHTML = `This diary belongs to<b>${esc(bundle.profile.name)}</b>`;
-  const app = $('#app');
-  if (quiet || calm.matches) { app.hidden = false; route(); lock.remove(); return; }
-  lock.classList.remove('trying'); lock.classList.add('opened'); // padlock drops, strap slides back, cover swings open
-  await wait(1180);
-  app.hidden = false; app.classList.add('arrive'); route(); lock.classList.add('gone');
-  setTimeout(() => lock.remove(), 520);
-  setTimeout(() => app.classList.remove('arrive'), 2400);
+  $('#app').hidden = $('#tabs').hidden = false; route();
+  if (quiet || calm.matches) { body.classList.remove('locked'); lock.remove(); return; }
+  // One move: the page rises, the roses part and settle behind it, and the title travels up to its place.
+  scrollTo(0, 0); void body.offsetWidth;
+  body.classList.replace('locked', 'opening');
+  await wait(2300);
+  body.classList.remove('opening'); lock.remove();
 }
 
 pass.addEventListener('input', () => msg(''));
@@ -536,6 +445,8 @@ $('#lock-form').addEventListener('submit', async (e) => {
     pass.select();
   }
 });
+
+Promise.race([Promise.all($$('.scene img').map((i) => i.decode().catch(() => {}))), wait(4000)]).then(() => $('.scene').classList.add('ready'));
 
 try {
   vaultFile = await loadVault();
