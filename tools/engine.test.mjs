@@ -31,6 +31,15 @@ test('age: characters 13 to 19 fit, adults-only performers do not', () => {
   assert.equal(why({ age: { min: 16, max: 22, performerMin: 18 } }), 'Performers must be 18 or older');
   assert.equal(why({ age: null }), null);
 });
+test('an age limit that is not stated never rules anyone out', () => {
+  const state = (age) => facts({ ...base, age }, profile)[0].state;
+  assert.equal(why({ age: { min: null, max: null, text: 'Not stated' } }), null);
+  assert.equal(why({ age: { min: 16, max: null } }), null);
+  assert.equal(why({ age: { min: 20, max: null } }), 'Outside your playing age');
+  assert.equal(why({ age: { min: null, max: 12 } }), 'Outside your playing age');
+  assert.equal(state({ min: 16, max: null }), 'yes');
+  assert.equal(state({ min: null, max: null }), 'ask');
+});
 test('unpaid work only in Ontario; abroad only when travel is covered', () => {
   const unpaid = { pay: { status: 'unpaid' } };
   assert.equal(why({ ...unpaid, region: 'ontario' }), null);

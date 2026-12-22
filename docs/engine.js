@@ -20,6 +20,9 @@ export function daysUntil(date, now = today()) {
 
 const NEAR = { local: 3, ontario: 2, canada: 1, remote: 3, abroad: 0 };
 
+/** An age limit that isn't stated is open, so it never rules anyone out. */
+const overlaps = (a, r) => (a.min ?? 0) <= r.playsMax && (a.max ?? Infinity) >= r.playsMin;
+
 /**
  * Hard rules. The first one that fails is the reason shown to the actor.
  * Returns null when the listing survives.
@@ -39,7 +42,7 @@ export function cull(l, profile, prefs, now = today()) {
   if (l.gender && !['any', r.gender].includes(l.gender)) return 'Casting a different gender';
   if (l.ethnicity && !['open', r.ethnicity].includes(l.ethnicity)) return 'Casting a different background';
   if (l.age?.performerMin > profile.age) return `Performers must be ${l.age.performerMin} or older`;
-  if (l.age && (l.age.min > r.playsMax || l.age.max < r.playsMin)) return 'Outside your playing age';
+  if (l.age && !overlaps(l.age, r)) return 'Outside your playing age';
   if (l.region === 'abroad' && l.travelPaid !== true) return 'Abroad, travel not covered';
   if (l.kind === 'role' && l.pay?.status === 'unpaid') {
     if (!['local', 'ontario', 'remote'].includes(l.region)) return 'Unpaid and outside Ontario';
@@ -63,7 +66,7 @@ export function facts(l, profile) {
   const a = l.age;
   out.push(!a || a.min == null
     ? { key: 'age', label: 'Age', state: 'ask', text: a?.text || 'Not stated' }
-    : { key: 'age', label: 'Age', state: a.min <= r.playsMax && a.max >= r.playsMin ? 'yes' : 'no', text: a.text || `${a.min} to ${a.max}` });
+    : { key: 'age', label: 'Age', state: overlaps(a, r) ? 'yes' : 'no', text: a.text || (a.max == null ? `${a.min} and up` : `${a.min} to ${a.max}`) });
 
   out.push({
     key: 'place', label: 'Where',
