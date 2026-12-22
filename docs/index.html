@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Callboard</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fadde5">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<svg class="defs" width="0" height="0" aria-hidden="true">
+  <defs>
+    <radialGradient id="g-yes" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="92"><stop offset="0" stop-color="#cf3667"/><stop offset=".42" stop-color="#ea7599"/><stop offset="1" stop-color="#f9b3c7"/></radialGradient>
+    <radialGradient id="g-ask" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="92"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".85"/></radialGradient>
+  </defs>
+</svg>
+
+<main id="lock">
+  <div class="lock-bloom" id="lock-bloom"></div>
+  <form id="lock-form" novalidate>
+    <h1>Callboard</h1>
+    <div class="field">
+      <label for="pass" class="sr">Passphrase</label>
+      <input id="pass" type="password" placeholder="Passphrase" autocomplete="current-password" autocapitalize="none" spellcheck="false" enterkeyhint="go" aria-describedby="lock-msg">
+      <button id="go" type="submit" aria-label="Unlock"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg></button>
+    </div>
+    <p id="lock-msg" role="status"></p>
+    <label class="switch-row"><span>Stay unlocked on this device</span><input type="checkbox" class="switch" id="stay"></label>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header class="bar">
+    <a class="brand" href="#review" aria-label="Callboard, go to review"><span id="mark"></span><b>Callboard</b></a>
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <i class="thumb" aria-hidden="true"></i>
+      <a href="#review" data-tab="review">Review</a>
+      <a href="#all" data-tab="all">All roles</a>
+      <a href="#saved" data-tab="saved">Saved</a>
+      <a href="#agents" data-tab="agents">Agents</a>
+    </nav>
+    <button class="round" id="open-settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>
+  </header>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+<dialog id="settings" aria-labelledby="settings-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Callboard needs JavaScript to decrypt its contents on your device.</noscript>
+</body>
+</html>
