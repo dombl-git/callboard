@@ -8,7 +8,6 @@ Real prints from museum collections, in the public domain or released under CC0.
 | pasture | [Pasture Rose](https://clevelandart.org/art/1959.15), from "Les Roses", after Pierre-Joseph Redouté, 1817–24 | The Cleveland Museum of Art, CC0 |
 | villosa | [Rosa villosa, pomifera](https://clevelandart.org/art/1955.470), from "Les Roses", after Pierre-Joseph Redouté, 1817–24 | The Cleveland Museum of Art, CC0 |
 | cabbage | [Cabbage Rose](https://clevelandart.org/art/1959.14), from "Les Roses", after Pierre-Joseph Redouté, 1817–24 | The Cleveland Museum of Art, CC0 |
-| brier | [Brier Bush Rose or Dog Rose](https://clevelandart.org/art/1959.17), from "Les Roses", after Pierre-Joseph Redouté, 1817–24 | The Cleveland Museum of Art, CC0 |
 | gallica | [Rosa Gallica](https://clevelandart.org/art/1955.471), from "Les Roses", after Pierre-Joseph Redouté, 1817–24 | The Cleveland Museum of Art, CC0 |
 | agatha | [Agatha Rose](https://clevelandart.org/art/1959.20), from "Les Roses", after Pierre-Joseph Redouté, 1817–24 | The Cleveland Museum of Art, CC0 |
 | cinnamon | [Rosa cinnamomea](https://clevelandart.org/art/1955.472), from "Les Roses", after Pierre-Joseph Redouté, 1817–24 | The Cleveland Museum of Art, CC0 |

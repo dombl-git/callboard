@@ -64,7 +64,7 @@ a { color: var(--rose); text-underline-offset: 3px; }
 .pasture { --w: 28; --s: .7; --x: -2; --y: .5; --lx: -3; --ly: calc(100svh - 95%); --a: -2s; }
 .gallica { --w: 24; --s: .7; --x: 13; --y: 2.6; --lx: 14; --ly: calc(100svh - 92%); --a: -4s; --d: .06s; }
 .cabbage { --w: 19; --s: .74; --x: 21; --y: 10.6; --lx: 27; --ly: calc(100svh - 68%); --a: -6s; --d: .1s; }
-.brier { --w: 24; --s: .6; --x: 6; --y: 2; --lx: 7; --ly: calc(100svh - 118%); --a: -1s; --d: .03s; }
+.villosa { --w: 24; --s: .72; --x: 5; --y: 1.4; --lx: 7; --ly: calc(100svh - 122%); --a: -1s; --d: .03s; }
 
 .title { position: absolute; z-index: 3; top: calc(3.4 * var(--u)); left: 50%; translate: -50% 0; font: 900 calc(7.7 * var(--u))/1 var(--title); letter-spacing: -.012em; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .locked .title { transform: translateY(calc(27svh - 3.4 * var(--u) - 3 * var(--u))) scale(1.12); pointer-events: none; }
@@ -257,7 +257,7 @@ dialog.shut > * { animation: sink .22s ease-in forwards !important; }
   #lock-form { top: 36svh; padding: 32px 22px 10px; }
   .t1, .t2 { --s: .6; } .t1 { --w: 44; --x: -17; --y: 3; --lx: -8; --ly: 2svh; } .t2 { --w: 46; --x: -10; --y: 3; --lx: -9; --ly: 5svh; }
   .china { --w: 58; --s: .56; --x: -7; --y: 23; --lx: -17; --ly: calc(100svh - 92%); } .cinnamon { --w: 60; --s: .5; --x: 14; --y: 29; --lx: 8; --ly: calc(100svh - 82%); } .agatha { --w: 44; --s: .5; --x: 34; --y: 35; --lx: 24; --ly: calc(100svh - 58%); }
-  .pasture { --w: 60; --s: .54; --x: -8; --y: 22; --lx: -17; --ly: calc(100svh - 92%); } .gallica { --w: 52; --s: .5; --x: 15; --y: 29; --lx: 6; --ly: calc(100svh - 78%); } .cabbage { --w: 40; --s: .5; --x: 30; --y: 36; --lx: 24; --ly: calc(100svh - 44%); } .brier { --w: 50; --s: .5; --x: 4; --y: 60; --lx: 2; --ly: calc(100svh - 104%); }
+  .pasture { --w: 60; --s: .54; --x: -8; --y: 22; --lx: -17; --ly: calc(100svh - 92%); } .gallica { --w: 52; --s: .5; --x: 15; --y: 29; --lx: 6; --ly: calc(100svh - 78%); } .cabbage { --w: 40; --s: .5; --x: 30; --y: 36; --lx: 24; --ly: calc(100svh - 44%); } .villosa { --w: 50; --s: .5; --x: 4; --y: 60; --lx: 2; --ly: calc(100svh - 104%); }
   #app::before { height: 48px; bottom: calc(100% - 10px); background-size: 1200px 48px; }
   .tabs { position: fixed; z-index: 30; left: 0; right: 0; top: auto; bottom: 0; translate: none; gap: 0; padding: 0 6px env(safe-area-inset-bottom); background: var(--ivory); border-top: 1px solid var(--rule); }
   .tabs :is(a, button) { flex: 1; flex-direction: column; justify-content: center; gap: 4px; height: 62px; padding: 2px 0 0; font: 700 15.5px/1 var(--body); color: var(--soft); } .tabs :is(a, button)::before { display: none; } .tabs svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
