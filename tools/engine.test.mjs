@@ -45,6 +45,12 @@ test('unpaid work only in Ontario; abroad only when travel is covered', () => {
   assert.equal(why({ ...unpaid, region: 'ontario' }), null);
   assert.equal(why({ ...unpaid, region: 'canada' }), 'Unpaid and outside Ontario');
   assert.equal(why({ ...unpaid }, { unpaid: false }), 'Unpaid, hidden by your settings');
+  const film = { ...base, ...unpaid, region: 'canada', type: 'student', nearby: true };
+  const allowed = { ...profile, rules: { ...profile.rules, nearbyStudentFilms: true } };
+  assert.equal(cull(film, profile, defaultPrefs, NOW), 'Unpaid and outside Ontario');
+  assert.equal(cull(film, allowed, defaultPrefs, NOW), null);
+  assert.equal(cull({ ...film, nearby: false }, allowed, defaultPrefs, NOW), 'Unpaid and outside Ontario');
+  assert.equal(cull({ ...film, type: 'theatre' }, allowed, defaultPrefs, NOW), 'Unpaid and outside Ontario');
   assert.equal(why({ region: 'abroad' }), 'Abroad, travel not covered');
   assert.equal(why({ region: 'abroad', travelPaid: true }), null);
 });
@@ -70,5 +76,8 @@ test('a required skill the actor does not list is a miss, not a question', () =>
 test('better matches sort first', () => {
   const { open } = review([{ ...base, id: 'weak', union: 'unknown', themes: [], skills: [] }, { ...base, id: 'strong' }], profile, defaultPrefs, NOW);
   assert.deepEqual(open.map((l) => l.id), ['strong', 'weak']);
-  assert.ok(score(base, facts(base, profile), profile, NOW) <= 100);
+  // No ceiling: two strong matches must not tie just because both are near the top.
+  const rate = (l) => score(l, facts(l, profile), profile, NOW);
+  assert.ok(rate({ ...base, confidence: 'high' }) > rate(base));
+  assert.ok(rate(base) > rate({ ...base, type: 'theatre' }));
 });

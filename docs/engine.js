@@ -45,7 +45,8 @@ export function cull(l, profile, prefs, now = today()) {
   if (l.age && !overlaps(l.age, r)) return 'Outside your playing age';
   if (l.region === 'abroad' && l.travelPaid !== true) return 'Abroad, travel not covered';
   if (l.kind === 'role' && l.pay?.status === 'unpaid') {
-    if (!['local', 'ontario', 'remote'].includes(l.region)) return 'Unpaid and outside Ontario';
+    const near = l.nearby && l.type === 'student' && r.nearbyStudentFilms; // the actor's own exception
+    if (!near && !['local', 'ontario', 'remote'].includes(l.region)) return 'Unpaid and outside Ontario';
     if (!prefs.unpaid) return 'Unpaid, hidden by your settings';
   }
   if (l.type === 'theatre' && !prefs.stage) return 'Stage work, hidden by your settings';
@@ -104,13 +105,13 @@ const sentence = (list) => {
   return s[0].toUpperCase() + s.slice(1);
 };
 
-/** 0 to 100. Used for ordering only; the actor sees the facts, not a number. */
+/** Around 0 to 110. Used for ordering only; the actor sees the facts, not a number. */
 export function score(l, ps, profile, now = today()) {
   const weight = { age: 22, place: 18, pay: 14, union: 12, part: 20, skills: 14 };
   let s = 0;
   for (const p of ps) s += weight[p.key] * { yes: 1, ask: 0.45, no: 0 }[p.state];
   s += (NEAR[l.region] ?? 0) * 1.5;
-  if (['film', 'tv', 'commercial', 'student'].includes(l.type)) s += 5; // screen work is the goal
+  if (['film', 'tv', 'commercial', 'student'].includes(l.type)) s += 12; // screen work is the goal, so it comes up first
   if (l.type === 'program') s -= 10; // training is worth knowing about, but it isn't a part
   if (l.commute) s -= 14;
   if (ps.some((p) => p.key === 'skills' && p.state === 'no')) s -= 4;
@@ -118,7 +119,7 @@ export function score(l, ps, profile, now = today()) {
   s -= Math.min(6, (l.cautions || []).length * 2);
   const left = daysUntil(l.deadline, now);
   if (left !== null && left <= 2) s -= 4; // little time to prepare
-  return Math.max(0, Math.min(100, Math.round(s)));
+  return Math.max(0, Math.round(s));
 }
 
 /** Runs everything and returns { open, culled }, best fit first. */

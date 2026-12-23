@@ -486,7 +486,7 @@ $('#settings').addEventListener('cancel', (e) => { e.preventDefault(); shut(e.cu
 $('#settings').addEventListener('click', (e) => { if (e.target === e.currentTarget) shut(e.currentTarget); });
 
 /* ---------- Settings ---------- */
-const PREFS = [['unpaid', 'Unpaid and student work in Ontario'], ['stage', 'Stage work'], ['programs', 'Training and programs'], ['unstatedUnion', 'Roles that don’t state union status']];
+const PREFS = [['unpaid', 'Unpaid and student work'], ['stage', 'Stage work'], ['programs', 'Training and programs'], ['unstatedUnion', 'Roles that don’t state union status']];
 const toggle = ([k, t]) => `<label class="switch-row"><span>${t}</span><input type="checkbox" class="switch" data-pref="${k}" ${prefs[k] ? 'checked' : ''}></label>`;
 function goals() { // what Claude searches for; read from the vault, so it's private and always current
   const p = bundle.profile, r = p.rules, say = (v) => { const t = [v].flat().join(', '); return esc(t[0].toUpperCase() + t.slice(1)); };
